@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lava Lamp | moedotfun</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-theme="aurora">
+    <nav class="back-nav">
+        <a href="../../index.html">&larr; moedotfun</a>
+    </nav>
+
+    <canvas id="complex-canvas" title="Click or tap to gently shake"></canvas>
+
+    <main class="lamp-stage">
+        <div id="lamp" title="">
+            <div id="top"></div>
+            <div id="glass">
+                <div class="bubble"></div>
+                <div class="bubble"></div>
+                <div class="bubble"></div>
+                <div class="bubble"></div>
+                <div class="bubble"></div>
+                <div class="bubble"></div>
+            </div>
+            <div id="bottom"></div>
+        </div>
+    </main>
+
+    <div class="hud" role="toolbar" aria-label="Lava Lamp Controls">
+        <div class="mode-select-wrap" title="Switch lava lamp mode">
+            <select class="mode-select" id="modeSelect" aria-label="Lava lamp mode">
+                <option value="simple" selected>Simple</option>
+                <option value="complex">Complex</option>
+                <option value="fullscreen">Full Screen</option>
+            </select>
+            <svg class="mode-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="2.5,4.5 6,8 9.5,4.5"></polyline>
+            </svg>
+        </div>
+        <span class="hud-sep" aria-hidden="true"></span>
+        <div class="swatches" role="group" aria-label="Color theme">
+            <button type="button" class="swatch active" data-theme="aurora" title="Twilight Prism (Slow Drift)"
+                style="background: linear-gradient(135deg, #4affb4 0%, #d46bff 54%, #4f3a84 100%);"></button>
+            <button type="button" class="swatch" data-theme="classic" title="Classic Crimson"
+                style="background: linear-gradient(135deg, #ff1a1a, #60a);"></button>
+            <button type="button" class="swatch" data-theme="ocean" title="Ocean Cyan"
+                style="background: linear-gradient(135deg, #00f0ff, #064663);"></button>
+            <button type="button" class="swatch" data-theme="solar" title="Solar Amber"
+                style="background: linear-gradient(135deg, #ffbe0b, #7b2cbf);"></button>
+            <button type="button" class="swatch" data-theme="emerald" title="Emerald Matrix"
+                style="background: linear-gradient(135deg, #00ff6a, #064e2b);"></button>
+            <button type="button" class="swatch" data-theme="neon" title="Neon Pink"
+                style="background: linear-gradient(135deg, #ff2aa4, #3c096c);"></button>
+            <button type="button" class="swatch" data-theme="sunset" title="Velvet Sunset"
+                style="background: linear-gradient(135deg, #ffa05c, #d44d8a 55%, #2e1248);"></button>
+            <button type="button" class="swatch" data-theme="arctic" title="Arctic Frost"
+                style="background: linear-gradient(135deg, #9cf8ff, #4da6ff 55%, #102a5c);"></button>
+            <button type="button" class="swatch" data-theme="obsidian" title="Molten Obsidian"
+                style="background: linear-gradient(135deg, #ff9924, #b82b0c 55%, #1c0808);"></button>
+            <button type="button" class="swatch" data-theme="sakura" title="Sakura Mist"
+                style="background: linear-gradient(135deg, #ffc4da, #d96ea8 55%, #3d1d4f);"></button>
+        </div>
+        <span class="hud-sep" aria-hidden="true"></span>
+        <button type="button" class="hud-btn" id="heatBtn" title="Cycle wax heat speed">Heat: Med</button>
+        <button type="button" class="hud-btn" id="shakeBtn" title="Gently shake the lamp">Shake</button>
+        <button type="button" class="hud-btn" id="zenBtn" title="Hide UI (press H to toggle)">Zen</button>
+    </div>
+
+    <button type="button" class="zen-restore" id="zenRestore">Show UI</button>
+
+    <script src="complex.js"></script>
+    <script>
+        (function () {
+            const lamp = document.getElementById('lamp');
+            const complexCanvas = document.getElementById('complex-canvas');
+            const modeSelect = document.getElementById('modeSelect');
+            const bubbles = Array.from(document.querySelectorAll('.bubble'));
+            const swatches = Array.from(document.querySelectorAll('.swatch'));
+            const heatBtn = document.getElementById('heatBtn');
+            const shakeBtn = document.getElementById('shakeBtn');
+            const zenBtn = document.getElementById('zenBtn');
+            const zenRestore = document.getElementById('zenRestore');
+
+            const complexEngine = window.LavaLampComplex ? window.LavaLampComplex.init(complexCanvas) : null;
+
+            const heatModes = [
+                { label: 'Low', rate: 0.55 },
+                { label: 'Med', rate: 1.0 },
+                { label: 'High', rate: 1.85 }
+            ];
+            let heatIdx = 1;
+            let currentMode = 'simple';
+
+            function setMode(mode) {
+                const isWebGLMode = (mode === 'complex' || mode === 'fullscreen');
+                if (isWebGLMode && !complexEngine) {
+                    mode = 'simple';
+                }
+                currentMode = mode;
+                modeSelect.value = mode;
+                if (mode === 'complex' || mode === 'fullscreen') {
+                    document.body.classList.add('complex-mode');
+                    complexEngine.setFullscreen(mode === 'fullscreen');
+                    complexEngine.start();
+                } else {
+                    document.body.classList.remove('complex-mode');
+                    if (complexEngine) complexEngine.stop();
+                    applyHeat();
+                }
+            }
+
+            function applyHeat() {
+                const mode = heatModes[heatIdx];
+                heatBtn.textContent = `Heat: ${mode.label}`;
+                if (complexEngine) {
+                    complexEngine.setHeat(mode.rate);
+                }
+                bubbles.forEach((b) => {
+                    b.getAnimations().forEach((anim) => {
+                        anim.playbackRate = mode.rate;
+                    });
+                });
+            }
+
+            modeSelect.addEventListener('change', () => {
+                setMode(modeSelect.value);
+            });
+
+            swatches.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const theme = btn.dataset.theme;
+                    if (theme === 'classic') {
+                        document.body.removeAttribute('data-theme');
+                    } else {
+                        document.body.setAttribute('data-theme', theme);
+                    }
+                    if (complexEngine) {
+                        complexEngine.setTheme(theme);
+                    }
+                    swatches.forEach((s) => s.classList.toggle('active', s === btn));
+                });
+            });
+
+            heatBtn.addEventListener('click', () => {
+                heatIdx = (heatIdx + 1) % heatModes.length;
+                applyHeat();
+            });
+
+            function triggerShake() {
+                if ((currentMode === 'complex' || currentMode === 'fullscreen') && complexEngine) {
+                    complexEngine.shake();
+                    return;
+                }
+                lamp.classList.remove('shaking');
+                void lamp.offsetWidth;
+                lamp.classList.add('shaking');
+                // Subtle organic stir of bubble phases
+                bubbles.forEach((b) => {
+                    b.getAnimations().forEach((anim) => {
+                        if (typeof anim.currentTime === 'number') {
+                            anim.currentTime += (Math.random() - 0.5) * 1600;
+                        }
+                    });
+                });
+            }
+
+            shakeBtn.addEventListener('click', triggerShake);
+            lamp.addEventListener('click', triggerShake);
+            complexCanvas.addEventListener('click', triggerShake);
+
+            function toggleZen() {
+                document.body.classList.toggle('zen');
+            }
+
+            zenBtn.addEventListener('click', toggleZen);
+            zenRestore.addEventListener('click', toggleZen);
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'h' || e.key === 'H') toggleZen();
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    triggerShake();
+                }
+            });
+
+            // Check optional ?mode=simple|complex|fullscreen query param (default: simple)
+            const urlMode = new URLSearchParams(window.location.search).get('mode');
+            if (urlMode === 'simple' || urlMode === 'complex' || urlMode === 'fullscreen') {
+                setMode(urlMode);
+            } else {
+                setMode('simple');
+            }
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,8 +1,10 @@
 const DEFAULT_PROJECTS = [
+  { "title": "The Odds",    "link": "demos/the-odds/index.html",                       "icon": "odds" },
   { "title": "Lo-Fi",       "link": "demos/lofi-beat-maker/index.html",                "icon": "lofi" },
   { "title": "Boids",       "link": "demos/boids-lab/index.html",                      "icon": "boids" },
   { "title": "Planets",     "link": "demos/planet-generator/index.html",               "icon": "planets" },
   { "title": "Coin Flip",   "link": "demos/coinflip/index.html",                       "icon": "coin" },
+  { "title": "Lava Lamp",   "link": "demos/lavalamp/index.html",                       "icon": "lavalamp" },
   { "title": "Billions",    "link": "demos/spend-billions/index.html",                 "icon": "billions" },
   { "title": "Deep Sea",    "link": "demos/deep-sea/index.html",                       "icon": "sea" },
   { "title": "Time",        "link": "demos/time-progress/index.html",                  "icon": "time" },
@@ -21,10 +23,12 @@ const DEFAULT_PROJECTS = [
 ];
 
 const ICONS = {
+  odds: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="8.5" cy="15.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/></svg>`,
   lofi: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="12" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><line x1="8.5" y1="14.2" x2="15.5" y2="14.2"/></svg>`,
   boids: `<svg viewBox="0 0 24 24"><polygon points="19,7 11,9 14,12"/><polygon points="13,13 5,15 8,18"/><polygon points="10,5 4,7 6,10"/></svg>`,
   planets: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.4" transform="rotate(-24 12 12)"/></svg>`,
   coin: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5" stroke-dasharray="2 2"/></svg>`,
+  lavalamp: `<svg viewBox="0 0 24 24"><path d="M9.5 4h5l2 10-2 3h-5l-2-3 2-10z"/><path d="M9 17l-1.5 3h9L15 17"/><circle cx="12" cy="10" r="1.6"/><circle cx="11.2" cy="13.8" r="1"/></svg>`,
   billions: `<svg viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="21"/><path d="M16.5 7.5c0-1.8-2-3-4.5-3s-4.5 1.2-4.5 3 2 2.8 4.5 3.5 4.5 1.7 4.5 3.5-2 3-4.5 3-4.5-1.2-4.5-3"/></svg>`,
   sea: `<svg viewBox="0 0 24 24"><path d="M2 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>`,
   time: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><polyline points="12,7 12,12 15.5,14"/></svg>`,

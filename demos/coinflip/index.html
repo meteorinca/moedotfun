@@ -99,7 +99,6 @@
             height: 100%;
             position: relative;
             transform-style: preserve-3d;
-            transition: transform 0.1s;
         }
 
         .coin-face {
@@ -108,16 +107,23 @@
             height: 120px;
             border-radius: 50%;
             backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 48px;
-            font-weight: bold;
-            border: 3px solid #0f0;
+            border: 2px solid rgba(0, 255, 0, 0.45);
             box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
-            background: #001100;
-            color: #0f0;
+            background: transparent;
+            overflow: hidden;
             user-select: none;
+        }
+
+        .coin-face img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
         }
 
         .coin-back {
@@ -216,6 +222,134 @@
             color: #0f0;
             font-weight: bold;
         }
+
+        .verify-bot {
+            width: 100%;
+            background: rgba(0, 18, 12, 0.88);
+            border: 1px solid rgba(0, 255, 136, 0.45);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: #8f8;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .verify-bot.verified {
+            border-color: #0f0;
+            box-shadow: 0 0 12px rgba(0, 255, 0, 0.16);
+        }
+
+        .verify-bot.auditing {
+            border-color: #0ff;
+            box-shadow: 0 0 12px rgba(0, 255, 255, 0.16);
+        }
+
+        .verify-bot.failed {
+            border-color: #f44;
+            box-shadow: 0 0 12px rgba(255, 68, 68, 0.25);
+        }
+
+        .verify-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .verify-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #0f0;
+        }
+
+        .verify-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #0a0;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .verify-bot.verified .verify-dot {
+            background: #0f0;
+            box-shadow: 0 0 8px #0f0;
+        }
+
+        .verify-bot.auditing .verify-dot {
+            background: #0ff;
+            box-shadow: 0 0 8px #0ff;
+            animation: pulseDot 0.8s infinite alternate;
+        }
+
+        .verify-bot.failed .verify-dot {
+            background: #f44;
+            box-shadow: 0 0 8px #f44;
+        }
+
+        @keyframes pulseDot {
+            from { opacity: 0.4; }
+            to { opacity: 1; }
+        }
+
+        .verify-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid currentColor;
+            letter-spacing: 1px;
+        }
+
+        .verify-bot.verified .verify-badge { color: #0f0; }
+        .verify-bot.auditing .verify-badge { color: #0ff; }
+        .verify-bot.failed .verify-badge { color: #f44; }
+
+        .verify-toggle {
+            background: transparent;
+            color: #0c0;
+            border: 1px solid rgba(0, 255, 0, 0.4);
+            padding: 3px 8px;
+            font-size: 10px;
+            border-radius: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .verify-toggle:hover:not(:disabled) {
+            background: rgba(0, 255, 0, 0.15);
+            color: #0f0;
+            box-shadow: none;
+        }
+
+        .verify-summary {
+            margin-top: 6px;
+            color: #9e9;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .verify-log {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(0, 255, 0, 0.25);
+            font-size: 11px;
+            line-height: 1.5;
+            display: none;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .verify-log.open {
+            display: block;
+        }
+
+        .verify-check-pass { color: #0f0; }
+        .verify-check-fail { color: #f55; font-weight: bold; }
     </style>
 </head>
 
@@ -232,8 +366,12 @@
 
             <div class="coin-scene" id="coinScene" title="Click to flip">
                 <div class="coin" id="coin">
-                    <div class="coin-face">H</div>
-                    <div class="coin-face coin-back">T</div>
+                    <div class="coin-face">
+                        <img src="../../assets/heads.png" alt="Heads" draggable="false">
+                    </div>
+                    <div class="coin-face coin-back">
+                        <img src="../../assets/tails.png" alt="Tails" draggable="false">
+                    </div>
                 </div>
             </div>
 
@@ -247,6 +385,19 @@
                 <div class="stat"><span>Heads</span><span class="stat-val" id="headsCount">0</span></div>
                 <div class="stat"><span>Tails</span><span class="stat-val" id="tailsCount">0</span></div>
                 <div class="stat"><span>Flips</span><span class="stat-val" id="flipCount">0</span></div>
+            </div>
+
+            <div class="verify-bot" id="verifyBot">
+                <div class="verify-header">
+                    <div class="verify-title">
+                        <span class="verify-dot"></span>
+                        <span>AUDIT-BOT</span>
+                        <span class="verify-badge" id="verifyBadge">STANDBY</span>
+                    </div>
+                    <button type="button" class="verify-toggle" id="verifyToggle">Audit Log</button>
+                </div>
+                <div class="verify-summary" id="verifySummary">Waiting for flip — independently verifies every calculation step.</div>
+                <div class="verify-log" id="verifyLog"></div>
             </div>
         </div>
     </div>
@@ -262,13 +413,155 @@
             const headsCount = document.getElementById('headsCount');
             const tailsCount = document.getElementById('tailsCount');
             const flipCount = document.getElementById('flipCount');
+            const verifyBot = document.getElementById('verifyBot');
+            const verifyBadge = document.getElementById('verifyBadge');
+            const verifySummary = document.getElementById('verifySummary');
+            const verifyLog = document.getElementById('verifyLog');
+            const verifyToggle = document.getElementById('verifyToggle');
 
+            verifyToggle.addEventListener('click', () => {
+                const isOpen = verifyLog.classList.toggle('open');
+                verifyToggle.textContent = isOpen ? 'Hide Log' : 'Audit Log';
+            });
+
+            // Mobile-safe audio engine: Web Audio API unlocked on first gesture + HTMLAudio fallback
             const headsAudio = new Audio('heads.mp3');
             const tailsAudio = new Audio('tails.mp3');
+            headsAudio.preload = 'auto';
+            tailsAudio.preload = 'auto';
 
-            let stats = { heads: 0, tails: 0, total: 0 };
+            let audioCtx = null;
+            const audioBuffers = { heads: null, tails: null };
+            let audioLoadStarted = false;
+            let htmlAudioUnlocked = false;
+
+            function loadWebAudioBuffers() {
+                if (!audioCtx || audioLoadStarted) return;
+                audioLoadStarted = true;
+                ['heads', 'tails'].forEach((key) => {
+                    fetch(`${key}.mp3`)
+                        .then(res => res.ok ? res.arrayBuffer() : Promise.reject(new Error('HTTP ' + res.status)))
+                        .then(buf => new Promise((resolve, reject) => {
+                            const p = audioCtx.decodeAudioData(buf, resolve, reject);
+                            if (p && typeof p.then === 'function') p.then(resolve, reject);
+                        }))
+                        .then(decoded => { audioBuffers[key] = decoded; })
+                        .catch(() => { /* fallback to HTMLAudioElement */ });
+                });
+            }
+
+            function unlockAudio() {
+                // 1. Unlock Web Audio API synchronously inside the user gesture (fixes iOS Safari & mobile Chrome)
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        if (!audioCtx) audioCtx = new AudioCtx();
+                        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                        const silent = audioCtx.createBuffer(1, 1, 22050);
+                        const src = audioCtx.createBufferSource();
+                        src.buffer = silent;
+                        src.connect(audioCtx.destination);
+                        src.start(0);
+                        loadWebAudioBuffers();
+                    }
+                } catch (e) { /* ignore */ }
+
+                // 2. Also prime fallback HTMLAudioElements synchronously on first gesture
+                if (!htmlAudioUnlocked) {
+                    htmlAudioUnlocked = true;
+                    [headsAudio, tailsAudio].forEach((el) => {
+                        try {
+                            el.muted = true;
+                            const p = el.play();
+                            if (p && typeof p.then === 'function') {
+                                p.then(() => {
+                                    el.pause();
+                                    el.currentTime = 0;
+                                    el.muted = false;
+                                }).catch(() => { el.muted = false; });
+                            } else {
+                                el.pause();
+                                el.currentTime = 0;
+                                el.muted = false;
+                            }
+                        } catch (e) { el.muted = false; }
+                    });
+                }
+            }
+
+            let stats = { heads: 0, tails: 0, total: 0, verified: 0 };
             let isFlipping = false;
             let mouseX = 0, mouseY = 0;
+            let currentAngle = 0;
+
+            // Subtle natural proximity tilt/shift on cursor or touch
+            const pointer = { x: 0, y: 0, active: false };
+            const hover = { tx: 0, ty: 0, rx: 0, ry: 0 };
+            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function updatePointer(clientX, clientY) {
+                pointer.x = clientX;
+                pointer.y = clientY;
+                pointer.active = true;
+            }
+
+            document.addEventListener('pointermove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                updatePointer(e.clientX, e.clientY);
+            }, { passive: true });
+            document.addEventListener('pointerleave', () => { pointer.active = false; });
+            window.addEventListener('blur', () => { pointer.active = false; });
+            document.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            document.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            document.addEventListener('touchend', () => { pointer.active = false; }, { passive: true });
+            document.addEventListener('touchcancel', () => { pointer.active = false; }, { passive: true });
+
+            function idleCoinLoop() {
+                if (!isFlipping && !prefersReducedMotion) {
+                    let targetTx = 0, targetTy = 0, targetRx = 0, targetRy = 0;
+                    if (pointer.active) {
+                        const rect = coinScene.getBoundingClientRect();
+                        const cx = rect.left + rect.width / 2;
+                        const cy = rect.top + rect.height / 2;
+                        const dx = pointer.x - cx;
+                        const dy = pointer.y - cy;
+                        const dist = Math.hypot(dx, dy);
+                        const maxDist = 260;
+                        if (dist < maxDist) {
+                            const falloff = Math.pow(1 - dist / maxDist, 1.5);
+                            const nx = dx / maxDist;
+                            const ny = dy / maxDist;
+                            targetTx = nx * falloff * 5;
+                            targetTy = ny * falloff * 5;
+                            targetRy = nx * falloff * 14;
+                            targetRx = -ny * falloff * 14;
+                        }
+                    }
+                    hover.tx += (targetTx - hover.tx) * 0.12;
+                    hover.ty += (targetTy - hover.ty) * 0.12;
+                    hover.rx += (targetRx - hover.rx) * 0.12;
+                    hover.ry += (targetRy - hover.ry) * 0.12;
+
+                    if (Math.abs(hover.tx) > 0.01 || Math.abs(hover.ty) > 0.01 || Math.abs(hover.rx) > 0.01 || Math.abs(hover.ry) > 0.01) {
+                        coin.style.transform = `translate3d(${hover.tx.toFixed(2)}px, ${hover.ty.toFixed(2)}px, 0) rotateX(${hover.rx.toFixed(2)}deg) rotateY(${(currentAngle + hover.ry).toFixed(2)}deg)`;
+                    } else if (hover.tx !== 0 || hover.ty !== 0 || hover.rx !== 0 || hover.ry !== 0) {
+                        hover.tx = hover.ty = hover.rx = hover.ry = 0;
+                        coin.style.transform = `rotateY(${currentAngle}deg)`;
+                    }
+                } else {
+                    hover.tx *= 0.8;
+                    hover.ty *= 0.8;
+                    hover.rx *= 0.8;
+                    hover.ry *= 0.8;
+                }
+                requestAnimationFrame(idleCoinLoop);
+            }
+            requestAnimationFrame(idleCoinLoop);
 
             function resizeCanvas() {
                 const rect = document.getElementById('root').getBoundingClientRect();
@@ -303,10 +596,7 @@
             }
             setInterval(drawMatrix, 50);
 
-            document.addEventListener('mousemove', (e) => {
-                mouseX = e.clientX;
-                mouseY = e.clientY;
-            });
+            // Pointer coordinates are tracked via pointermove/touch listeners above
 
             document.addEventListener('keydown', (e) => {
                 if ((e.code === 'Space' || e.code === 'Enter') && !isFlipping) {
@@ -351,11 +641,96 @@
                 return '0x' + (n >>> 0).toString(16).padStart(8, '0');
             }
 
+            function setBotAuditing() {
+                verifyBot.className = 'verify-bot auditing';
+                verifyBadge.textContent = 'AUDITING...';
+                verifySummary.textContent = 'Capturing entropy inputs & monitoring mixing pipeline...';
+            }
+
+            // Independent verification bot: recomputes every step from raw inputs without sharing flipper helpers
+            function runAuditBot(trace) {
+                const checks = [];
+                const check = (label, expected, actual, detail) => {
+                    const pass = Object.is(expected, actual);
+                    checks.push({ label, pass, detail });
+                };
+
+                const hex32 = (n) => '0x' + ((n >>> 0).toString(16).padStart(8, '0'));
+                const indepRotl17 = (v) => (((v << 17) | (v >>> 15)) >>> 0);
+                const indepDjb2 = (s) => {
+                    let h = 5381;
+                    for (let i = 0; i < s.length; i++) {
+                        h = (((h << 5) + h) + s.charCodeAt(i)) & 0xFFFFFFFF;
+                    }
+                    return h >>> 0;
+                };
+
+                const { s1, s2, s3, s4, s5, s6, s7 } = trace.inputs;
+                const v1 = s1 * s2 * s3 * s4 * s5 * s6 * s7;
+                check('MUL(ALL)', v1, trace.step1, `${v1.toExponential(6)}`);
+
+                const v2 = v1 % 4294967296;
+                check('MOD(2^32)', hex32(v2), hex32(trace.step2), `${hex32(v2)}`);
+
+                const v3 = (v2 ^ s2) >>> 0;
+                check('XOR(Date)', v3, trace.step3, `${hex32(v3)}`);
+
+                const v4 = indepRotl17(v3);
+                check('ROTL(17)', v4, trace.step4, `${hex32(v4)}`);
+
+                const v5 = indepDjb2(hex32(v4));
+                check('DJB2(hex)', v5, trace.step5, `${hex32(v5)}`);
+
+                const v6 = (((v5 ^ s7) ^ (s6 >>> 0)) ^ (s3 >>> 0)) >>> 0;
+                check('XOR_CASCADE', v6, trace.step6, `${hex32(v6)}`);
+
+                const vFinal = v6 % 2;
+                check('MOD(2)', vFinal, trace.final, `${vFinal} (${vFinal === 0 ? 'even -> HEADS' : 'odd -> TAILS'})`);
+
+                const expectedResult = vFinal === 0 ? 'heads' : 'tails';
+                const expectedAngle = expectedResult === 'heads' ? 0 : 180;
+                const faceOk = trace.result === expectedResult && trace.landedAngle === expectedAngle;
+                checks.push({
+                    label: 'COIN_FACE',
+                    pass: faceOk,
+                    detail: `${trace.result.toUpperCase()} @ rotateY(${trace.landedAngle}deg)`
+                });
+
+                const passed = checks.filter(c => c.pass).length;
+                const allPassed = passed === checks.length;
+                if (allPassed) stats.verified++;
+
+                verifyBot.className = 'verify-bot ' + (allPassed ? 'verified' : 'failed');
+                verifyBadge.textContent = allPassed ? 'VERIFIED \u2713' : 'MISMATCH \u2717';
+                verifySummary.textContent = allPassed
+                    ? `${passed}/${checks.length} checks passed \u00B7 ${stats.verified}/${stats.total} flips verified accurate`
+                    : `${passed}/${checks.length} checks passed \u2014 calculation discrepancy detected!`;
+
+                verifyLog.innerHTML = checks.map(c =>
+                    `<div class="${c.pass ? 'verify-check-pass' : 'verify-check-fail'}">[${c.pass ? 'PASS' : 'FAIL'}] ${c.label.padEnd(11, ' ')} = ${c.detail}</div>`
+                ).join('');
+            }
+
             async function startFlip() {
                 if (isFlipping) return;
+                unlockAudio();
                 isFlipping = true;
                 flipBtn.disabled = true;
                 clearTerminal();
+                setBotAuditing();
+
+                // Start spinning immediately while entropy harvesting & mixing runs
+                let spinning = true;
+                let lastSpinTime = performance.now();
+                function spinLoop(now) {
+                    if (!spinning) return;
+                    const dt = Math.min(50, now - lastSpinTime);
+                    lastSpinTime = now;
+                    currentAngle += dt * 0.95; // ~57 deg per 60ms (~1.6 rev/s)
+                    coin.style.transform = `rotateY(${currentAngle}deg)`;
+                    requestAnimationFrame(spinLoop);
+                }
+                requestAnimationFrame(spinLoop);
 
                 const s1 = Math.random();
                 const s2 = Date.now();
@@ -402,37 +777,64 @@
                 await log(`XOR_CASCADE = ${toHex(step6)}`, 'op', 180);
 
                 const final = step6 % 2;
-                await log(`MOD(2)    = ${final}`, 'result', 250);
-                await log('', 'source', 150);
-
                 const result = final === 0 ? 'heads' : 'tails';
-                let angle = 0;
-                let speed = 30;
-                const decel = 0.985;
 
-                function animateCoin() {
-                    angle += speed;
-                    speed *= decel;
-                    coin.style.transform = `rotateY(${angle}deg)`;
-                    if (speed > 0.5) {
-                        requestAnimationFrame(animateCoin);
-                    } else {
-                        coin.style.transform = `rotateY(${result === 'heads' ? 0 : 180}deg)`;
-                        finishFlip(result);
+                // Smoothly decelerate from current spin angle to the exact landing face
+                spinning = false;
+                const startAngle = currentAngle;
+                const targetMod = result === 'heads' ? 0 : 180;
+                const targetAngle = Math.ceil(startAngle / 360) * 360 + 720 + targetMod;
+                const decelDuration = 1050;
+                const decelStart = performance.now();
+
+                await new Promise(resolve => {
+                    function settleCoin(now) {
+                        const t = Math.min(1, (now - decelStart) / decelDuration);
+                        const ease = 1 - Math.pow(1 - t, 3);
+                        currentAngle = startAngle + (targetAngle - startAngle) * ease;
+                        coin.style.transform = `rotateY(${currentAngle}deg)`;
+                        if (t < 1) {
+                            requestAnimationFrame(settleCoin);
+                        } else {
+                            currentAngle = targetMod;
+                            coin.style.transform = `rotateY(${currentAngle}deg)`;
+                            resolve();
+                        }
                     }
-                }
-                animateCoin();
+                    requestAnimationFrame(settleCoin);
+                });
+
+                // Reveal result, play audio, update stats, and run independent audit bot right as coin lands
+                playAudio(result);
+                await log(`MOD(2)    = ${final}`, 'result', 0);
+                await log('', 'source', 0);
+                await log(`>>> RESULT: ${result.toUpperCase()} <<<`, 'final', 0);
+                finishFlip(result);
+                runAuditBot({
+                    inputs: { s1, s2, s3, s4, s5, s6, s7 },
+                    step1, step2, step3, step4, step5, step6,
+                    final, result, landedAngle: currentAngle
+                });
             }
 
             function playAudio(result) {
+                if (audioCtx && audioBuffers[result]) {
+                    try {
+                        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                        const src = audioCtx.createBufferSource();
+                        src.buffer = audioBuffers[result];
+                        src.connect(audioCtx.destination);
+                        src.start(0);
+                        return;
+                    } catch (e) { /* fall through to HTMLAudio */ }
+                }
                 const audio = result === 'heads' ? headsAudio : tailsAudio;
+                audio.muted = false;
                 audio.currentTime = 0;
                 audio.play().catch(err => console.warn('Audio playback notice:', err));
             }
 
-            async function finishFlip(result) {
-                playAudio(result);
-                await log(`>>> RESULT: ${result.toUpperCase()} <<<`, 'final', 200);
+            function finishFlip(result) {
                 stats.total++;
                 if (result === 'heads') stats.heads++;
                 else stats.tails++;

@@ -1,5 +1,10 @@
 [
   {
+    "title": "The Odds",
+    "link": "demos/the-odds/index.html",
+    "icon": "odds"
+  },
+  {
     "title": "Lo-Fi",
     "link": "demos/lofi-beat-maker/index.html",
     "icon": "lofi"
@@ -18,6 +23,11 @@
     "title": "Coin Flip",
     "link": "demos/coinflip/index.html",
     "icon": "coin"
+  },
+  {
+    "title": "Lava Lamp",
+    "link": "demos/lavalamp/index.html",
+    "icon": "lavalamp"
   },
   {
     "title": "Billions",

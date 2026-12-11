@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Odds — Probability &amp; Statistics Ledger | moedotfun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Playfair+Display+SC:wght@400;700;900&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <!-- Full-viewport HD WebGL2 cotton-rag paper grain shader -->
+  <canvas id="paper-bg" aria-hidden="true"></canvas>
+
+  <div class="ledger-shell">
+    <!-- Thin running header -->
+    <header class="running-header">
+      <a class="back-link" href="../../index.html" aria-label="Back to moedotfun">
+        <span class="arrow">&larr;</span> moedotfun
+      </a>
+      <div class="running-title">
+        <span class="book-name">THE ODDS</span>
+        <span class="sep" aria-hidden="true">&mdash;</span>
+        <span class="vol">Vol. I</span>
+        <span class="sep" aria-hidden="true">&mdash;</span>
+        <span id="running-chapter">Chapter I: Notation</span>
+      </div>
+      <div class="header-meta">
+        <div class="zoom-ctrl" role="group" aria-label="Zoom">
+          <button id="zoom-out" class="zoom-btn" type="button" title="Zoom out" aria-label="Zoom out">&minus;</button>
+          <button id="zoom-in" class="zoom-btn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+        </div>
+        <span id="gl-badge" class="gl-badge" title=""></span>
+      </div>
+    </header>
+
+    <!-- Mobile horizontal bookmark ribbon (visible on narrow viewports) -->
+    <nav id="mobile-tabs" class="mobile-ribbon" aria-label="Chapters"></nav>
+
+    <!-- Open-Book Ledger Spread -->
+    <div class="book-frame">
+      <main id="ledger-spread" class="ledger-spread" aria-live="polite">
+        <!-- Left Page: The Rule (≈38%) -->
+        <section class="page page-left" aria-label="The Rule">
+          <div class="page-ornament-top" aria-hidden="true"></div>
+          <button id="chapter-info-btn" class="info-btn" type="button"
+            title="Step-by-step guide &amp; Wikipedia references" aria-label="Open chapter guide">i</button>
+          <div id="left-page" class="page-scroll"></div>
+          <footer class="page-foot">
+            <span class="folio-label">THE RULE</span>
+            <span id="folio-left" class="folio-num">p. 2</span>
+          </footer>
+        </section>
+
+        <!-- Center Spine Gutter -->
+        <div class="book-spine" aria-hidden="true"></div>
+
+        <!-- Right Page: The Table (≈62%) -->
+        <section class="page page-right" aria-label="The Table">
+          <div class="page-ornament-top" aria-hidden="true"></div>
+          <div id="right-page" class="page-scroll">
+            <!-- Shared Felt Stage Host + Chapter Controls/Ledger Strip -->
+            <div class="felt-wrap" id="felt-wrap">
+              <canvas id="felt-gl" class="felt-canvas" aria-hidden="true"></canvas>
+              <canvas id="felt-2d" class="felt-overlay-canvas"></canvas>
+              <div id="felt-dom" class="felt-dom"></div>
+              <div class="felt-corner tl" aria-hidden="true"></div>
+              <div class="felt-corner tr" aria-hidden="true"></div>
+              <div class="felt-corner bl" aria-hidden="true"></div>
+              <div class="felt-corner br" aria-hidden="true"></div>
+            </div>
+            <div id="table-body" class="table-body"></div>
+          </div>
+          <footer class="page-foot">
+            <span class="folio-label">THE TABLE</span>
+            <span id="folio-right" class="folio-num">p. 3</span>
+          </footer>
+        </section>
+
+        <!-- Ink-Bleed WebGL2 Transition Overlay -->
+        <canvas id="ink-bleed" class="ink-bleed-canvas" aria-hidden="true"></canvas>
+      </main>
+
+      <!-- Desktop Right-Edge Index-Card Thumb Tabs -->
+      <nav id="thumb-tabs" class="thumb-tabs" aria-label="Chapters"></nav>
+    </div>
+  </div>
+
+  <!-- Wikipedia-style Chapter Info Modal -->
+  <div id="info-modal" class="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" hidden>
+    <div class="info-modal-backdrop" data-close-info></div>
+    <article class="info-modal-card">
+      <header class="info-modal-head">
+        <div>
+          <div id="info-modal-kicker" class="info-modal-kicker">Reference Guide</div>
+          <h2 id="info-modal-title" class="info-modal-title"></h2>
+        </div>
+        <button id="info-modal-close" class="info-modal-close" type="button" aria-label="Close guide">&times;</button>
+      </header>
+      <div id="info-modal-body" class="info-modal-body"></div>
+    </article>
+  </div>
+
+  <!-- Scripts (non-module so file:// and http:// both work cleanly) -->
+  <script src="math/typeset.js"></script>
+  <script src="math/core.js"></script>
+  <script src="math/poker.js"></script>
+  <script src="math/game-theory.js"></script>
+  <script src="gl/stage.js"></script>
+  <script src="chapters/part1.js"></script>
+  <script src="chapters/part2.js"></script>
+  <script src="chapters/info.js"></script>
+  <script src="main.js"></script>
+</body>
+
+</html>

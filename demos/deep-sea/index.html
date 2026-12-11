@@ -9,24 +9,33 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
     <style>
-        :root { --depth-color: #38bdf8; }
+        :root {
+            --depth-color: #0369a1;
+            --paper-bg: #faf2e3;
+            --ink-primary: #1f1b16;
+            --ink-secondary: #57534e;
+            --ink-border: rgba(31, 27, 22, 0.14);
+        }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Outfit', sans-serif;
-            color: #ffffff;
-            background-color: #030712;
+            color: var(--ink-primary);
+            background-color: var(--paper-bg);
+            background-image: url('../../assets/demos/deep-sea/paper-bg.png');
+            background-repeat: repeat;
             overflow-x: hidden;
         }
 
-        /* Scrollable background */
+        /* Full-page watercolor paper background */
         #depth-background {
             position: fixed;
             inset: 0;
             z-index: -1;
-            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-            transition: background 0.6s ease;
+            background-color: var(--paper-bg);
+            background-image: url('../../assets/demos/deep-sea/paper-bg.png');
+            background-repeat: repeat;
         }
 
         /* Depth scroll progress bar (right edge) */
@@ -36,7 +45,7 @@
             right: 0;
             width: 3px;
             height: 100vh;
-            background: rgba(255,255,255,0.08);
+            background: rgba(31, 27, 22, 0.08);
             z-index: 200;
         }
         #depth-gauge-fill {
@@ -44,7 +53,7 @@
             background: var(--depth-color);
             height: 0%;
             transition: height 0.1s linear, background 0.4s ease;
-            box-shadow: 0 0 6px var(--depth-color);
+            box-shadow: 0 0 6px rgba(3, 105, 161, 0.25);
         }
 
         /* HUD header */
@@ -58,13 +67,13 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(3, 7, 18, 0.75);
-            backdrop-filter: blur(14px);
-            border-bottom: 1px solid rgba(255,255,255,0.08);
+            background: rgba(250, 242, 227, 0.86);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--ink-border);
         }
 
         .back-link {
-            color: #9ca3af;
+            color: var(--ink-secondary);
             text-decoration: none;
             font-weight: 600;
             font-size: 0.9rem;
@@ -79,15 +88,14 @@
             font-size: 2rem;
             font-weight: 800;
             color: var(--depth-color);
-            text-shadow: 0 0 16px rgba(56,189,248,0.5);
-            transition: color 0.4s, text-shadow 0.4s;
+            transition: color 0.4s;
         }
 
         .zone-name {
             font-size: 0.7rem;
             text-transform: uppercase;
             letter-spacing: 2.5px;
-            color: rgba(255,255,255,0.6);
+            color: var(--ink-secondary);
             margin-top: 0.15rem;
         }
 
@@ -108,7 +116,7 @@
             top: 100px;
             bottom: 100px;
             width: 1px;
-            background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.04) 100%);
+            background: linear-gradient(180deg, rgba(31, 27, 22, 0.32) 0%, rgba(31, 27, 22, 0.1) 100%);
             transform: translateX(-50%);
         }
 
@@ -117,8 +125,9 @@
             position: absolute;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(0,0,0,0.55);
-            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(250, 242, 227, 0.94);
+            border: 1px solid rgba(31, 27, 22, 0.18);
+            color: var(--ink-primary);
             padding: 0.55rem 1.75rem;
             border-radius: 999px;
             font-size: 0.72rem;
@@ -126,6 +135,7 @@
             letter-spacing: 2.5px;
             text-transform: uppercase;
             backdrop-filter: blur(8px);
+            box-shadow: 0 4px 14px rgba(31, 27, 22, 0.06);
             z-index: 10;
             white-space: nowrap;
         }
@@ -134,14 +144,14 @@
         .creature-card {
             position: absolute;
             width: calc(50% - 50px);
-            background: rgba(10, 18, 40, 0.88);
-            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(250, 242, 227, 0.82);
+            border: 1px solid var(--ink-border);
             border-radius: 18px;
             padding: 1.1rem 1.3rem;
-            backdrop-filter: blur(12px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 10px 28px rgba(31, 27, 22, 0.08);
             cursor: pointer;
-            transition: transform 0.2s, border-color 0.2s;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
 
             /* Entrance animation state */
             opacity: 0;
@@ -163,6 +173,7 @@
         .creature-card:hover {
             transform: scale(1.025) translateY(-2px);
             border-color: var(--depth-color);
+            box-shadow: 0 14px 32px rgba(31, 27, 22, 0.13);
         }
 
         /* Connector line to ruler */
@@ -173,12 +184,22 @@
             top: 50%;
             width: 28px;
             height: 1px;
-            background: rgba(255,255,255,0.2);
+            background: rgba(31, 27, 22, 0.22);
         }
         .creature-card.left::after  { right: -28px; }
         .creature-card.right::after { left: -28px; }
 
-        /* Creature glyph (replaces emoji) */
+        /* Creature illustration */
+        .creature-art {
+            display: block;
+            width: 100%;
+            max-height: 175px;
+            object-fit: contain;
+            margin-bottom: 0.65rem;
+            mix-blend-mode: multiply;
+        }
+
+        /* Creature glyph (fallback when no illustration yet) */
         .creature-glyph {
             display: inline-flex;
             align-items: center;
@@ -186,8 +207,8 @@
             width: 44px;
             height: 44px;
             border-radius: 10px;
-            background: rgba(255,255,255,0.06);
-            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(31, 27, 22, 0.05);
+            border: 1px solid var(--ink-border);
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.75rem;
             font-weight: 700;
@@ -199,6 +220,7 @@
         .creature-name {
             font-size: 1.1rem;
             font-weight: 700;
+            color: var(--ink-primary);
             margin-bottom: 0.2rem;
         }
 
@@ -212,7 +234,7 @@
 
         .creature-desc {
             font-size: 0.85rem;
-            color: #9ca3af;
+            color: var(--ink-secondary);
             line-height: 1.45;
         }
 
@@ -220,8 +242,8 @@
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.82);
-            backdrop-filter: blur(10px);
+            background: rgba(31, 27, 22, 0.55);
+            backdrop-filter: blur(8px);
             z-index: 300;
             display: flex;
             align-items: center;
@@ -236,18 +258,30 @@
         }
 
         .modal-box {
-            background: #0a1220;
-            border: 1px solid rgba(255,255,255,0.15);
+            background-color: var(--paper-bg);
+            background-image: url('../../assets/demos/deep-sea/paper-bg.png');
+            background-repeat: repeat;
+            border: 1px solid rgba(31, 27, 22, 0.18);
             border-radius: 22px;
-            max-width: 460px;
+            max-width: 480px;
             width: 90%;
             padding: 2rem 2.25rem;
             text-align: center;
             position: relative;
+            box-shadow: 0 24px 60px rgba(31, 27, 22, 0.25);
             transform: scale(0.92);
             transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .modal-overlay.active .modal-box { transform: scale(1); }
+
+        .modal-art {
+            display: block;
+            width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            margin-bottom: 1rem;
+            mix-blend-mode: multiply;
+        }
 
         .modal-glyph {
             display: inline-flex;
@@ -256,8 +290,8 @@
             width: 56px;
             height: 56px;
             border-radius: 14px;
-            background: rgba(255,255,255,0.06);
-            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(31, 27, 22, 0.05);
+            border: 1px solid var(--ink-border);
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.9rem;
             font-weight: 700;
@@ -272,17 +306,18 @@
             right: 1.1rem;
             background: none;
             border: none;
-            color: rgba(255,255,255,0.4);
+            color: rgba(31, 27, 22, 0.45);
             font-size: 1.3rem;
             cursor: pointer;
             transition: color 0.2s;
             line-height: 1;
         }
-        .modal-close:hover { color: #fff; }
+        .modal-close:hover { color: var(--ink-primary); }
 
         .modal-name {
             font-size: 1.4rem;
             font-weight: 800;
+            color: var(--ink-primary);
             margin-bottom: 0.4rem;
         }
 
@@ -294,7 +329,7 @@
         }
 
         .modal-desc {
-            color: #d1d5db;
+            color: var(--ink-secondary);
             font-size: 0.95rem;
             line-height: 1.6;
         }
@@ -320,6 +355,7 @@
     <div class="modal-overlay" id="modal-overlay">
         <div class="modal-box">
             <button class="modal-close" id="modal-close">&#x2715;</button>
+            <img class="modal-art" id="m-art" alt="" style="display:none;">
             <div class="modal-glyph" id="m-glyph"></div>
             <h2 class="modal-name" id="m-name"></h2>
             <div class="modal-depth" id="m-depth"></div>
@@ -339,27 +375,30 @@
             { depth:  6000, name: 'The Trenches',   range: '6,000 – 11,000 m' },
         ];
 
+        const ART_BASE = '../../assets/demos/deep-sea/';
+
         const creatures = [
             { depth:    10, name: 'Bottlenose Dolphin',     code: 'BDo', zone: 'Sunlit',    desc: 'Playful apex mammal known for leaping clear of the surface and navigating by echolocation.' },
+            { depth:    25, name: 'Dugong',                 code: 'DUG', zone: 'Sunlit',    image: ART_BASE + 'dugong.png', desc: 'Gentle coastal grazer of shallow seagrass meadows, often called a sea cow and the inspiration behind mermaid legends.' },
             { depth:    40, name: 'Recreational Dive Limit',code: 'RDL', zone: 'Sunlit',    desc: 'The maximum depth recommended for recreational scuba divers — beyond this, specialist equipment is required.' },
-            { depth:   150, name: 'Blue Whale',             code: 'BWh', zone: 'Sunlit',    desc: 'The largest animal ever known to have existed — hearts the size of a car, calls audible for hundreds of kilometers.' },
+            { depth:   150, name: 'Blue Whale',             code: 'BWh', zone: 'Sunlit',    image: ART_BASE + 'blue-whale.png', desc: 'The largest animal ever known to have existed — hearts the size of a car, calls audible for hundreds of kilometers.' },
             { depth:   250, name: 'Great White Shark',      code: 'GWS', zone: 'Twilight',  desc: 'Apex predator routinely hunting at the edge of sunlight penetration. Capable of bursts over 56 km/h.' },
             { depth:   500, name: 'Giant Pacific Octopus',  code: 'GPO', zone: 'Twilight',  desc: 'Highly intelligent predator capable of instant full-body camouflage. Three hearts, blue blood.' },
-            { depth:   900, name: 'Giant Squid',            code: 'GSQ', zone: 'Twilight',  desc: 'Elusive cephalopod reaching 13 meters in length, with eyes as large as dinner plates — rarely seen alive.' },
+            { depth:   900, name: 'Giant Squid',            code: 'GSQ', zone: 'Twilight',  image: ART_BASE + 'giant-squid.png', desc: 'Elusive cephalopod reaching 13 meters in length, with eyes as large as dinner plates — rarely seen alive.' },
+            { depth:  1200, name: 'Greenland Shark',        code: 'GRS', zone: 'Midnight',  image: ART_BASE + 'greenland-shark.png', desc: 'Slow-moving Arctic giant and the longest-lived vertebrate on Earth — individuals can survive past 400 years in frigid depths.' },
             { depth:  1400, name: 'Coelacanth',             code: 'COE', zone: 'Midnight',  desc: 'A "living fossil" presumed extinct for 66 million years until rediscovered in 1938 off South Africa.' },
-            { depth:  2000, name: 'Anglerfish',             code: 'ANG', zone: 'Midnight',  desc: 'Uses a bioluminescent lure dangling from its skull to attract prey in absolute darkness. Females can engulf males whole.' },
-            { depth:  2500, name: 'Vampire Squid',         code: 'VSQ', zone: 'Midnight',  desc: 'Not a true squid or octopus — its own order. Releases glowing bioluminescent clouds instead of ink to confuse predators.' },
-            { depth:  3800, name: 'Wreck of the Titanic',  code: 'RMS', zone: 'Midnight',  desc: 'Resting silently on the floor of the North Atlantic since April 15, 1912. Deteriorating at roughly 170 kg per day.' },
-            { depth:  4200, name: 'Dumbo Octopus',         code: 'DBO', zone: 'Abyss',     desc: 'Named for ear-like fins that resemble the Disney character. Propels itself through near-freezing water at crushing pressures.' },
-            { depth:  5000, name: 'Hydrothermal Vents',    code: 'HTV', zone: 'Abyss',     desc: 'Superheated mineral vents at 400°C support chemosynthetic ecosystems — life without sunlight, sustained by geological heat.' },
-            { depth:  5500, name: 'Giant Sea Spider',      code: 'GSS', zone: 'Abyss',     desc: 'Deep-sea arthropod reaching over 70 cm leg span. Pumps nutrients via a pumping gut that extends into its legs.' },
-            { depth:  7500, name: 'Barreleye Fish',        code: 'BEF', zone: 'Trenches',  desc: 'Transparent fluid-filled head exposing green tubular eyes that rotate to spot bioluminescent prey from below.' },
-            { depth:  8178, name: 'Mariana Snailfish',     code: 'MSF', zone: 'Trenches',  desc: 'Deepest living fish ever recorded — survives pressures over 800 atmospheres by saturating its tissues with TMAO.' },
+            { depth:  2000, name: 'Black Seadevil Anglerfish', code: 'ANG', zone: 'Midnight', image: ART_BASE + 'black-seadevil.png', desc: 'Uses a bioluminescent lure dangling from its skull to attract prey in absolute darkness. Females can engulf prey larger than themselves.' },
+            { depth:  2500, name: 'Vampire Squid',          code: 'VSQ', zone: 'Midnight',  desc: 'Not a true squid or octopus — its own order. Releases glowing bioluminescent clouds instead of ink to confuse predators.' },
+            { depth:  3800, name: 'Wreck of the Titanic',   code: 'RMS', zone: 'Midnight',  desc: 'Resting silently on the floor of the North Atlantic since April 15, 1912. Deteriorating at roughly 170 kg per day.' },
+            { depth:  4200, name: 'Dumbo Octopus',          code: 'DBO', zone: 'Abyss',     desc: 'Named for ear-like fins that resemble the Disney character. Propels itself through near-freezing water at crushing pressures.' },
+            { depth:  5000, name: 'Hydrothermal Vents',     code: 'HTV', zone: 'Abyss',     desc: 'Superheated mineral vents at 400°C support chemosynthetic ecosystems — life without sunlight, sustained by geological heat.' },
+            { depth:  5500, name: 'Giant Sea Spider',       code: 'GSS', zone: 'Abyss',     desc: 'Deep-sea arthropod reaching over 70 cm leg span. Pumps nutrients via a pumping gut that extends into its legs.' },
+            { depth:  7500, name: 'Barreleye Fish',         code: 'BEF', zone: 'Trenches',  desc: 'Transparent fluid-filled head exposing green tubular eyes that rotate to spot bioluminescent prey from below.' },
+            { depth:  8178, name: 'Mariana Snailfish',      code: 'MSF', zone: 'Trenches',  desc: 'Deepest living fish ever recorded — survives pressures over 800 atmospheres by saturating its tissues with TMAO.' },
             { depth: 10928, name: 'Challenger Deep',        code: 'CHD', zone: 'Trenches',  desc: 'The deepest known point in any ocean. Located in the Mariana Trench, 36,000 feet below sea level.' },
         ];
 
         const oceanColumn = document.getElementById('ocean-column');
-        const depthBg     = document.getElementById('depth-background');
         const hudDepth    = document.getElementById('hud-depth');
         const hudZone     = document.getElementById('hud-zone');
         const gaugeFill   = document.getElementById('depth-gauge-fill');
@@ -377,19 +416,28 @@
             oceanColumn.appendChild(el);
         });
 
-        // Render creature cards
+        // Render creature cards (preventing overlap on the same column side)
+        const lastBottom = { left: 0, right: 0 };
         creatures.forEach((c, idx) => {
+            const side = idx % 2 === 0 ? 'left' : 'right';
             const card = document.createElement('div');
-            card.className = `creature-card ${idx % 2 === 0 ? 'left' : 'right'}`;
-            card.style.top = depthToY(c.depth) + 'px';
+            card.className = `creature-card ${side}`;
+            const mediaMarkup = c.image
+                ? `<img class="creature-art" src="${c.image}" alt="${c.name}" loading="lazy">`
+                : `<div class="creature-glyph">${c.code}</div>`;
             card.innerHTML = `
-                <div class="creature-glyph">${c.code}</div>
+                ${mediaMarkup}
                 <div class="creature-name">${c.name}</div>
                 <div class="creature-depth-tag">${c.depth.toLocaleString()} m &nbsp;/&nbsp; ${Math.round(c.depth * 3.28084).toLocaleString()} ft</div>
                 <div class="creature-desc">${c.desc}</div>
             `;
             card.addEventListener('click', () => openModal(c));
             oceanColumn.appendChild(card);
+
+            const idealTop = depthToY(c.depth);
+            const top = Math.max(idealTop, lastBottom[side]);
+            card.style.top = top + 'px';
+            lastBottom[side] = top + (c.image ? 330 : 210);
         });
 
         // IntersectionObserver — fade+slide cards in
@@ -406,11 +454,11 @@
 
         // Scroll handler
         const zoneColors = {
-            Sunlit:   { accent: '#38bdf8', bg: 'linear-gradient(180deg, #38bdf8 0%, #0284c7 100%)', name: 'Sunlit Zone' },
-            Twilight: { accent: '#818cf8', bg: 'linear-gradient(180deg, #0284c7 0%, #1e1b4b 100%)', name: 'Twilight Zone' },
-            Midnight: { accent: '#c084fc', bg: 'linear-gradient(180deg, #1e1b4b 0%, #090d16 100%)', name: 'Midnight Zone' },
-            Abyss:    { accent: '#f43f5e', bg: 'linear-gradient(180deg, #090d16 0%, #030712 100%)', name: 'The Abyss' },
-            Trenches: { accent: '#22c55e', bg: 'radial-gradient(circle at center, #0a0f1d 0%, #000000 100%)', name: 'The Trenches' },
+            Sunlit:   { accent: '#0369a1', name: 'Sunlit Zone' },
+            Twilight: { accent: '#4338ca', name: 'Twilight Zone' },
+            Midnight: { accent: '#6d28d9', name: 'Midnight Zone' },
+            Abyss:    { accent: '#be123c', name: 'The Abyss' },
+            Trenches: { accent: '#15803d', name: 'The Trenches' },
         };
 
         function getZoneKey(depth) {
@@ -433,16 +481,25 @@
             const zoneKey = getZoneKey(depth);
             const zone    = zoneColors[zoneKey];
 
-            depthBg.style.background = zone.bg;
             hudZone.textContent       = zone.name;
-            gaugeFill.style.boxShadow = `0 0 6px ${zone.accent}`;
             gaugeFill.style.background = zone.accent;
             document.documentElement.style.setProperty('--depth-color', zone.accent);
         }, { passive: true });
 
         // Modal
         function openModal(c) {
-            document.getElementById('m-glyph').textContent = c.code;
+            const artEl   = document.getElementById('m-art');
+            const glyphEl = document.getElementById('m-glyph');
+            if (c.image) {
+                artEl.src = c.image;
+                artEl.alt = c.name;
+                artEl.style.display = 'block';
+                glyphEl.style.display = 'none';
+            } else {
+                artEl.style.display = 'none';
+                glyphEl.style.display = 'inline-flex';
+                glyphEl.textContent = c.code;
+            }
             document.getElementById('m-name').textContent  = c.name;
             document.getElementById('m-depth').textContent = `${c.depth.toLocaleString()} meters depth`;
             document.getElementById('m-desc').textContent  = c.desc;
