@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Three Lab | moedotfun</title>
+    <link rel="icon" href="../../assets/logo.png" type="image/png">
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <nav class="back-nav">
+        <a href="../../index.html">&larr; moedotfun</a>
+    </nav>
+
+    <div class="info-badge" id="infoBadge" aria-live="polite">
+        <div class="info-title" id="infoTitle">Interactive BufferGeometry</div>
+        <div class="info-meta" id="infoMeta">5,000 triangles &middot; hover to inspect</div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div class="hud" role="toolbar" aria-label="Three Lab Controls">
+        <div class="demo-select-wrap" title="Switch Three.js demo">
+            <select class="demo-select" id="demoSelect" aria-label="Select Three.js demo">
+                <option value="buffergeometry" selected>Interactive BufferGeometry</option>
+                <option value="instancing">Instancing Raycast</option>
+                <option value="raycasting_points">Raycasting Points</option>
+                <option value="interactive_points">Interactive Points</option>
+                <option value="voxelpainter">Voxel Painter</option>
+                <option value="hemisphere">Hemisphere Light</option>
+                <option value="cubes">Interactive Cubes</option>
+                <option value="points">BufferGeometry Points</option>
+                <option value="lines">BufferGeometry Lines</option>
+            </select>
+            <svg class="select-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="2.5,4.5 6,8 9.5,4.5"></polyline>
+            </svg>
+        </div>
+        <span class="hud-sep" aria-hidden="true"></span>
+        <button type="button" class="hud-btn" id="spinBtn" title="Toggle auto-rotation">Spin: On</button>
+        <button type="button" class="hud-btn" id="resetBtn" title="Reset camera view">Reset</button>
+        <button type="button" class="hud-btn" id="zenBtn" title="Hide UI (press H to toggle)">Zen</button>
+    </div>
+
+    <button type="button" class="zen-restore" id="zenRestore">Show UI</button>
+
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>

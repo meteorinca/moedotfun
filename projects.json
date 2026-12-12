@@ -30,6 +30,11 @@
     "icon": "lavalamp"
   },
   {
+    "title": "Three Lab",
+    "link": "demos/three-lab/index.html",
+    "icon": "threelab"
+  },
+  {
     "title": "Billions",
     "link": "demos/spend-billions/index.html",
     "icon": "billions"
