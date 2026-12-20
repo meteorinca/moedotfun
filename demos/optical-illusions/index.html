@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optical Illusions | moe.fun</title>
+    <link rel="icon" href="../../assets/logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --paper: #f6f1e7;
+            --surface: #fffdf8;
+            --margin: #ede6d8;
+            --ink: #161513;
+            --ink-muted: #666055;
+            --rule: #d3cab9;
+            --accent: #c43728;
+            --accent-soft: rgba(196, 55, 40, 0.11);
+            --green: #245e45;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+            background: var(--paper);
+            color: var(--ink);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header */
+        header {
+            background: var(--paper);
+            border-bottom: 1.5px solid var(--ink);
+            padding: 0.7rem 1.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: baseline;
+            gap: 1.15rem;
+            min-width: 0;
+        }
+
+        .back-link {
+            color: var(--ink-muted);
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 500;
+            white-space: nowrap;
+            border-bottom: 1px solid transparent;
+            transition: color 0.14s, border-color 0.14s;
+        }
+
+        .back-link:hover {
+            color: var(--ink);
+            border-color: var(--ink);
+        }
+
+        .header-title {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            font-size: 0.74rem;
+            color: var(--ink-muted);
+            white-space: nowrap;
+        }
+
+        .kbd-hint {
+            border: 1px solid var(--rule);
+            background: var(--surface);
+            padding: 0.18rem 0.45rem;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            color: var(--ink-muted);
+        }
+
+        /* Main Workspace */
+        .workspace {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 224px 1fr 292px;
+            min-height: 0;
+        }
+
+        /* Left Illusion Selector Rail */
+        .nav-rail {
+            background: var(--margin);
+            border-right: 1.5px solid var(--ink);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 0.75rem 0.6rem;
+            gap: 0.25rem;
+        }
+
+        .rail-label {
+            font-size: 0.65rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            padding: 0.2rem 0.55rem 0.45rem;
+        }
+
+        .illusion-tab {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 1.5px solid transparent;
+            border-radius: 8px;
+            padding: 0.58rem 0.65rem;
+            cursor: pointer;
+            font-family: inherit;
+            color: var(--ink);
+            transition: background 0.12s, border-color 0.12s, color 0.12s;
+        }
+
+        .illusion-tab:hover {
+            background: rgba(22, 21, 19, 0.06);
+        }
+
+        .illusion-tab.active {
+            background: var(--ink);
+            color: var(--paper);
+            border-color: var(--ink);
+        }
+
+        .tab-num {
+            font-size: 0.66rem;
+            opacity: 0.6;
+            width: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .tab-text {
+            display: flex;
+            flex-direction: column;
+            gap: 0.08rem;
+            min-width: 0;
+        }
+
+        .tab-name {
+            font-size: 0.8rem;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        .tab-kind {
+            font-size: 0.63rem;
+            opacity: 0.65;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Center Canvas Stage */
+        .stage-wrap {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: #e9e3d7;
+        }
+
+        #illusion-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: manipulation;
+        }
+
+        .stage-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            max-width: calc(100% - 28px);
+            background: rgba(22, 21, 19, 0.82);
+            color: #f6f1e7;
+            font-size: 0.68rem;
+            letter-spacing: 0.04em;
+            padding: 0.3rem 0.62rem;
+            border-radius: 999px;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            z-index: 3;
+        }
+
+        .stage-wrap.has-slide-nav .stage-badge {
+            max-width: calc(100% - 144px);
+        }
+
+        #stage-badge-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .stage-badge.proof-on {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .stage-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ffd166;
+            flex-shrink: 0;
+        }
+
+        .stage-badge.proof-on .stage-dot {
+            background: #ffffff;
+        }
+
+        /* Minimalist in-tab prev/next for Static Confusion */
+        .slide-nav {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.1rem;
+            padding: 0.16rem;
+            border-radius: 999px;
+            border: 1.5px solid var(--ink);
+            background: rgba(255, 253, 248, 0.92);
+            backdrop-filter: blur(4px);
+            color: var(--ink);
+            z-index: 3;
+        }
+
+        .slide-nav[hidden] {
+            display: none;
+        }
+
+        .slide-nav-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.12s, color 0.12s, transform 0.08s;
+        }
+
+        .slide-nav-btn:hover:not(:disabled) {
+            background: var(--ink);
+            color: var(--paper);
+        }
+
+        .slide-nav-btn:active:not(:disabled) {
+            transform: scale(0.92);
+        }
+
+        .slide-nav-btn:disabled {
+            opacity: 0.32;
+            cursor: default;
+        }
+
+        .slide-nav-count {
+            font-size: 0.68rem;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink-muted);
+            padding: 0 0.32rem;
+            min-width: 2.9rem;
+            text-align: center;
+            user-select: none;
+        }
+
+        .stage-nav-arrows {
+            position: absolute;
+            bottom: 14px;
+            right: 14px;
+            display: flex;
+            gap: 0.4rem;
+        }
+
+        .arrow-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1.5px solid var(--ink);
+            background: rgba(255, 253, 248, 0.92);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s, background 0.12s, color 0.12s;
+        }
+
+        .arrow-btn:hover {
+            background: var(--ink);
+            color: var(--paper);
+        }
+
+        .arrow-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Right Inspector / Controls Panel */
+        .panel {
+            background: var(--surface);
+            border-left: 1.5px solid var(--ink);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 1.15rem 1.1rem;
+            gap: 1.1rem;
+        }
+
+        .panel-head {
+            border-bottom: 1px solid var(--rule);
+            padding-bottom: 0.85rem;
+        }
+
+        .panel-category {
+            font-size: 0.65rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.3rem;
+        }
+
+        .panel-title {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.12;
+            margin-bottom: 0.35rem;
+        }
+
+        .panel-tagline {
+            font-size: 0.76rem;
+            line-height: 1.5;
+            color: var(--ink-muted);
+        }
+
+        /* Primary Prove / Reveal Action */
+        .proof-btn {
+            width: 100%;
+            padding: 0.78rem 0.9rem;
+            border: 1.5px solid var(--ink);
+            border-radius: 10px;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 0 var(--ink);
+            transition: transform 0.08s, box-shadow 0.08s, background 0.14s, color 0.14s;
+        }
+
+        .proof-btn:hover {
+            background: var(--margin);
+        }
+
+        .proof-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 0 var(--ink);
+        }
+
+        .proof-btn.active {
+            background: var(--accent);
+            border-color: var(--ink);
+            color: #fff;
+        }
+
+        .proof-btn[hidden] {
+            display: none;
+        }
+
+        /* Controls Container */
+        .controls-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            border-top: 1px solid var(--rule);
+            padding-top: 0.95rem;
+        }
+
+        .control-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.32rem;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            color: var(--ink);
+        }
+
+        .control-val {
+            color: var(--ink-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--margin);
+            border: 1px solid var(--rule);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--ink);
+            border: 2px solid var(--surface);
+            box-shadow: 0 0 0 1px var(--ink);
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--ink);
+            border: 2px solid var(--surface);
+            box-shadow: 0 0 0 1px var(--ink);
+            cursor: pointer;
+        }
+
+        .seg-group {
+            display: flex;
+            border: 1.5px solid var(--ink);
+            border-radius: 7px;
+            overflow: hidden;
+        }
+
+        .seg-btn {
+            flex: 1;
+            padding: 0.42rem 0.35rem;
+            font-family: inherit;
+            font-size: 0.7rem;
+            border: none;
+            border-right: 1px solid var(--ink);
+            background: var(--surface);
+            color: var(--ink);
+            cursor: pointer;
+            transition: background 0.12s, color 0.12s;
+        }
+
+        .seg-btn:last-child {
+            border-right: none;
+        }
+
+        .seg-btn.active {
+            background: var(--ink);
+            color: var(--paper);
+        }
+
+        .toggle-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0.7rem;
+            border: 1px solid var(--ink);
+            border-radius: 7px;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: background 0.12s, color 0.12s;
+        }
+
+        .toggle-btn.active {
+            background: var(--ink);
+            color: var(--paper);
+        }
+
+        .reset-btn {
+            align-self: flex-start;
+            background: none;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            font-size: 0.68rem;
+            color: var(--ink-muted);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .reset-btn:hover {
+            color: var(--ink);
+        }
+
+        /* Science Note */
+        .science-box {
+            margin-top: auto;
+            background: var(--paper);
+            border: 1px solid var(--rule);
+            border-radius: 9px;
+            padding: 0.8rem 0.85rem;
+            font-size: 0.72rem;
+            line-height: 1.55;
+            color: #36322b;
+        }
+
+        .science-box strong {
+            display: block;
+            font-size: 0.65rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin-bottom: 0.35rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1020px) {
+            body {
+                height: auto;
+                overflow: auto;
+            }
+
+            .workspace {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto minmax(420px, 60vh) auto;
+            }
+
+            .nav-rail {
+                flex-direction: row;
+                overflow-x: auto;
+                border-right: none;
+                border-bottom: 1.5px solid var(--ink);
+                padding: 0.55rem;
+            }
+
+            .rail-label {
+                display: none;
+            }
+
+            .illusion-tab {
+                width: auto;
+                flex-shrink: 0;
+                padding: 0.45rem 0.7rem;
+            }
+
+            .tab-kind {
+                display: none;
+            }
+
+            .panel {
+                border-left: none;
+                border-top: 1.5px solid var(--ink);
+            }
+
+            .header-meta {
+                display: none;
+            }
+
+            .slide-nav-btn {
+                width: 28px;
+                height: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-left">
+            <a href="../../index.html" class="back-link">&larr; moe.fun</a>
+            <h1 class="header-title">Optical Illusions</h1>
+        </div>
+        <div class="header-meta">
+            <span class="kbd-hint">&larr; / &rarr; switch</span>
+            <span class="kbd-hint">Space prove it</span>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <nav class="nav-rail" id="nav-rail" aria-label="Optical illusions list">
+            <div class="rail-label">Gallery (13)</div>
+        </nav>
+
+        <section class="stage-wrap" id="stage-wrap" aria-label="Interactive illusion stage">
+            <canvas id="illusion-canvas"></canvas>
+            <div class="stage-badge" id="stage-badge">
+                <span class="stage-dot"></span>
+                <span id="stage-badge-text">Illusion Active</span>
+            </div>
+            <div class="slide-nav" id="slide-nav" hidden aria-label="Image navigation">
+                <button class="slide-nav-btn" id="slide-prev-btn" type="button" title="Previous image" aria-label="Previous image">&lsaquo;</button>
+                <span class="slide-nav-count" id="slide-nav-count">1 / 1</span>
+                <button class="slide-nav-btn" id="slide-next-btn" type="button" title="Next image" aria-label="Next image">&rsaquo;</button>
+            </div>
+            <div class="stage-nav-arrows">
+                <button class="arrow-btn" id="prev-btn" type="button" title="Previous illusion">&larr;</button>
+                <button class="arrow-btn" id="next-btn" type="button" title="Next illusion">&rarr;</button>
+            </div>
+        </section>
+
+        <aside class="panel">
+            <div class="panel-head">
+                <div class="panel-category" id="panel-category"></div>
+                <h2 class="panel-title" id="panel-title"></h2>
+                <p class="panel-tagline" id="panel-tagline"></p>
+            </div>
+
+            <button class="proof-btn" id="proof-btn" type="button">
+                <span id="proof-btn-label">Reveal the Truth</span>
+            </button>
+
+            <div class="controls-group" id="controls-group"></div>
+
+            <div class="science-box">
+                <strong>Why Your Brain Falls For It</strong>
+                <span id="science-text"></span>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        (() => {
+            const canvas = document.getElementById('illusion-canvas');
+            const ctx = canvas.getContext('2d');
+            const navRail = document.getElementById('nav-rail');
+            const stageWrap = document.getElementById('stage-wrap');
+            const slideNav = document.getElementById('slide-nav');
+            const slidePrevBtn = document.getElementById('slide-prev-btn');
+            const slideNextBtn = document.getElementById('slide-next-btn');
+            const slideNavCount = document.getElementById('slide-nav-count');
+            const panelCategory = document.getElementById('panel-category');
+            const panelTitle = document.getElementById('panel-title');
+            const panelTagline = document.getElementById('panel-tagline');
+            const proofBtn = document.getElementById('proof-btn');
+            const proofBtnLabel = document.getElementById('proof-btn-label');
+            const controlsGroup = document.getElementById('controls-group');
+            const scienceText = document.getElementById('science-text');
+            const stageBadge = document.getElementById('stage-badge');
+            const stageBadgeText = document.getElementById('stage-badge-text');
+
+            let width = 800;
+            let height = 600;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            let activeIdx = 0;
+            let slideIdx = 0;
+            let proofMode = false;
+            let proofBlend = 0; // smooth 0..1 transition
+            let lastTime = performance.now();
+            let elapsed = 0;
+
+            const checkerImg = new Image();
+            checkerImg.src = 'checkershadowillusion.png';
+
+            const checkerSquaresImg = new Image();
+            checkerSquaresImg.src = 'checkershadowillusionSquares.png';
+
+            // Static Confusion image list — drop new image files into this folder
+            // and add either a filename string ('example.png') or an object below:
+            const STATIC_CONFUSION_IMAGES = [
+                {
+                    src: 'womanoldillusion.png',
+                    title: 'Young or Old',
+                    category: 'Bistable Figure',
+                    tagline: 'Do you see a young woman looking away, or an old woman in profile?',
+                    proofOnLabel: 'Hide Spotter Tips',
+                    proofOffLabel: 'Show Both Faces',
+                    badgeProof: 'TIP: Same lines form both faces',
+                    badgeIllusion: 'Look closely — who do you see?',
+                    science: 'Known as “My Wife and My Mother-in-Law,” this classic ambiguous image shares identical ink contours for two completely different faces. The young woman’s ear is the old woman’s eye, her jawline is the old woman’s nose, and her necklace becomes the old woman’s mouth.',
+                    tips: [
+                        'Young’s ear = Old’s eye  ·  Young’s chin = Old’s nose',
+                        'Young’s necklace = Old’s mouth'
+                    ]
+                }
+                // {
+                //     src: 'next-illusion.png',
+                //     title: 'Next Illusion',
+                //     tagline: 'What do you see first?',
+                //     science: 'Short explanation of why your brain flips.',
+                //     tips: ['Optional tip line 1', 'Optional tip line 2']
+                // }
+            ].map(entry => {
+                const slide = typeof entry === 'string' ? { src: entry } : { ...entry };
+                slide._img = new Image();
+                slide._img.onerror = () => { slide._failed = true; };
+                slide._img.src = slide.src;
+                if (slide.proofSrc) {
+                    slide._proofImg = new Image();
+                    slide._proofImg.src = slide.proofSrc;
+                }
+                return slide;
+            });
+
+            const buddhaImg = new Image();
+            buddhaImg.src = 'buddha.png';
+
+            const rotSnakeImg = new Image();
+            rotSnakeImg.src = 'rotsnake.png';
+
+            let ebbPhase = 0;
+            let ebbLastT = 0;
+            let stepFeetPhase = 0;
+            let stepFeetLastT = 0;
+            let stepFeetDir = 1;
+            let maePhase = 0;
+            let maeCycleT = 0;
+            let maeLastT = 0;
+            let impSpinAngle = 0;
+            let impLastT = 0;
+
+            let kdeYaw = 0;
+            let kdePitch = 0.22;
+            let kdeVelYaw = 0;
+            let kdeVelPitch = 0;
+            let kdeLastT = 0;
+            let kdeDragging = false;
+            let kdeDragId = null;
+            let kdeLastX = 0;
+            let kdeLastY = 0;
+
+            function makeKdePoints(shape, count) {
+                let seed = shape === 'cylinder' ? 101 : shape === 'sphere' ? 202 : shape === 'torus' ? 303 : 404;
+                const rand = () => {
+                    seed |= 0;
+                    seed = (seed + 0x6d2b79f5) | 0;
+                    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                };
+                const pts = [];
+                for (let i = 0; i < count; i++) {
+                    if (shape === 'cylinder') {
+                        const a = rand() * Math.PI * 2;
+                        const y = (rand() * 2 - 1) * 0.86;
+                        const r = 0.72;
+                        pts.push([Math.cos(a) * r, y, Math.sin(a) * r]);
+                    } else if (shape === 'sphere') {
+                        const u = rand() * 2 - 1;
+                        const a = rand() * Math.PI * 2;
+                        const r = 0.88 * Math.sqrt(Math.max(0, 1 - u * u));
+                        pts.push([Math.cos(a) * r, u * 0.88, Math.sin(a) * r]);
+                    } else if (shape === 'torus') {
+                        const u = rand() * Math.PI * 2;
+                        const v = rand() * Math.PI * 2;
+                        const R = 0.64;
+                        const r = 0.28;
+                        const x = (R + r * Math.cos(v)) * Math.cos(u);
+                        const y = r * Math.sin(v);
+                        const z = (R + r * Math.cos(v)) * Math.sin(u);
+                        pts.push([x, y, z]);
+                    } else {
+                        // Double helix
+                        const strand = i % 2;
+                        const s = rand();
+                        const turns = 2.1;
+                        const a = s * Math.PI * 2 * turns + strand * Math.PI;
+                        const y = (s * 2 - 1) * 0.88;
+                        const r = 0.56 + (rand() - 0.5) * 0.08;
+                        const jitterY = (rand() - 0.5) * 0.06;
+                        pts.push([Math.cos(a) * r, y + jitterY, Math.sin(a) * r]);
+                    }
+                }
+                return pts;
+            }
+
+            const KDE_CLOUDS = {
+                cylinder: makeKdePoints('cylinder', 750),
+                sphere: makeKdePoints('sphere', 750),
+                torus: makeKdePoints('torus', 750),
+                helix: makeKdePoints('helix', 750)
+            };
+
+            function resize() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                width = Math.max(300, Math.floor(rect.width));
+                height = Math.max(260, Math.floor(rect.height));
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            const lerp = (a, b, t) => a + (b - a) * t;
+            const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+            /* ============================================================
+               ILLUSION DEFINITIONS
+               ============================================================ */
+            const ILLUSIONS = [
+                {
+                    id: 'cafe-wall',
+                    name: 'Café Wall',
+                    kind: 'Geometrical tilt',
+                    category: 'Geometrical Distortion',
+                    tagline: 'Every horizontal line is mathematically flat and 100% parallel.',
+                    proofOnLabel: 'Restore Bricks',
+                    proofOffLabel: 'Draw Parallel Rulers',
+                    badgeProof: 'PROOF: All lines 0.00° flat',
+                    badgeIllusion: 'Stare across the middle',
+                    science: 'Staggered high-contrast bricks confuse brightness-detecting neurons along the gray mortar line. Your brain bridges adjacent dark corners into fake diagonal wedges, making flat lines look wildly sloped.',
+                    defaults: { shift: 0.42, mortar: 2.5, gray: 132, rows: 9 },
+                    state: { shift: 0.42, mortar: 2.5, gray: 132, rows: 9 },
+                    controls: [
+                        { key: 'shift', type: 'range', label: 'Brick stagger', min: 0, max: 0.5, step: 0.01, fmt: v => Math.round(v * 100) + '%' },
+                        { key: 'mortar', type: 'range', label: 'Mortar thickness', min: 1, max: 7, step: 0.5, fmt: v => v.toFixed(1) + 'px' },
+                        { key: 'gray', type: 'range', label: 'Mortar shade', min: 40, max: 220, step: 2, fmt: v => v },
+                        { key: 'rows', type: 'range', label: 'Row count', min: 5, max: 13, step: 1, fmt: v => v }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        const rows = Math.round(s.rows);
+                        const rowH = Math.max(26, Math.min(68, (h - 60) / rows));
+                        const tileW = rowH * 1.38;
+                        const totalH = rows * rowH;
+                        const topY = (h - totalH) / 2;
+                        const g = Math.round(s.gray);
+
+                        ctx.fillStyle = `rgb(${g},${g},${g})`;
+                        ctx.fillRect(0, 0, w, h);
+
+                        const brickAlpha = 1 - pb * 0.86;
+                        const wave = [0, 0.5, 1, 0.5];
+
+                        for (let r = 0; r < rows; r++) {
+                            const y = topY + r * rowH;
+                            const phase = wave[r % 4] * 2 - 1; // -1, 0, 1, 0
+                            const offset = phase * s.shift * tileW;
+                            const startX = -tileW * 3 + (offset % (tileW * 2));
+
+                            ctx.save();
+                            ctx.globalAlpha = brickAlpha;
+                            for (let x = startX, c = 0; x < w + tileW * 2; x += tileW, c++) {
+                                ctx.fillStyle = (c % 2 === 0) ? '#111111' : '#ffffff';
+                                ctx.fillRect(x, y + s.mortar / 2, tileW, rowH - s.mortar);
+                            }
+                            ctx.restore();
+                        }
+
+                        // Mortar lines (always straight!)
+                        for (let r = 0; r <= rows; r++) {
+                            const y = topY + r * rowH;
+                            if (pb > 0.02) {
+                                ctx.fillStyle = `rgba(205, 42, 32, ${pb})`;
+                                ctx.fillRect(0, y - Math.max(1.5, s.mortar / 2), w, Math.max(3, s.mortar));
+                            } else {
+                                ctx.fillStyle = `rgb(${g},${g},${g})`;
+                                ctx.fillRect(0, y - s.mortar / 2, w, s.mortar);
+                            }
+                        }
+
+                        if (pb > 0.2) {
+                            ctx.save();
+                            ctx.globalAlpha = clamp((pb - 0.2) / 0.6, 0, 1);
+                            ctx.fillStyle = '#111111';
+                            ctx.font = '500 12px "DM Mono", monospace';
+                            for (let r = 1; r < rows; r += 2) {
+                                const y = topY + r * rowH;
+                                ctx.fillText('0.00°', 16, y - 6);
+                            }
+                            ctx.restore();
+                        }
+                    }
+                },
+                {
+                    id: 'lilac-chaser',
+                    name: 'Lilac Chaser',
+                    kind: 'Phantom green dot',
+                    category: 'Afterimage & Troxler Fading',
+                    tagline: 'Stare strictly at the black + in the center for 6 seconds.',
+                    proofOnLabel: 'Resume Illusion',
+                    proofOffLabel: 'Freeze Empty Gap',
+                    badgeProof: 'PROOF: Zero green pixels exist',
+                    badgeIllusion: 'Fixate on the center +',
+                    science: 'Your retinal cones fatigue to the lilac discs and fire their opponent color—vivid green—when each disc disappears. Hold your gaze still and Troxler’s fading makes every lilac disc vanish completely.',
+                    defaults: { speed: 125, blur: 1, hue: 300 },
+                    state: { speed: 125, blur: 1, hue: 300 },
+                    controls: [
+                        { key: 'speed', type: 'range', label: 'Gap interval', min: 65, max: 320, step: 5, fmt: v => v + 'ms' },
+                        { key: 'blur', type: 'range', label: 'Softness', min: 0.4, max: 1.5, step: 0.05, fmt: v => Math.round(v * 100) + '%' },
+                        { key: 'hue', type: 'range', label: 'Disc hue', min: 0, max: 360, step: 5, fmt: v => v + '°' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        ctx.fillStyle = '#bdbdbd';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const cx = w / 2;
+                        const cy = h / 2;
+                        const ringR = Math.min(w, h) * 0.31;
+                        const discR = ringR * 0.25 * s.blur;
+                        const count = 12;
+
+                        const activeGap = pb > 0.5 ? 2 : Math.floor((t * 1000) / s.speed) % count;
+
+                        for (let i = 0; i < count; i++) {
+                            const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
+                            const px = cx + Math.cos(angle) * ringR;
+                            const py = cy + Math.sin(angle) * ringR;
+
+                            if (i === activeGap) {
+                                if (pb > 0.05) {
+                                    ctx.save();
+                                    ctx.globalAlpha = pb;
+                                    ctx.strokeStyle = '#161513';
+                                    ctx.lineWidth = 1.5;
+                                    ctx.setLineDash([5, 4]);
+                                    ctx.beginPath();
+                                    ctx.arc(px, py, ringR * 0.16, 0, Math.PI * 2);
+                                    ctx.stroke();
+                                    ctx.setLineDash([]);
+                                    ctx.fillStyle = '#161513';
+                                    ctx.font = '500 11px "DM Mono", monospace';
+                                    ctx.textAlign = 'center';
+                                    ctx.fillText('just #bdbdbd', px, py + 4);
+                                    ctx.restore();
+                                }
+                                continue;
+                            }
+
+                            const grad = ctx.createRadialGradient(px, py, discR * 0.08, px, py, discR);
+                            grad.addColorStop(0, `hsla(${s.hue}, 82%, 58%, 0.92)`);
+                            grad.addColorStop(0.45, `hsla(${s.hue}, 78%, 62%, 0.65)`);
+                            grad.addColorStop(1, `hsla(${s.hue}, 75%, 65%, 0)`);
+                            ctx.fillStyle = grad;
+                            ctx.beginPath();
+                            ctx.arc(px, py, discR, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+
+                        // Central fixation cross
+                        ctx.strokeStyle = '#141414';
+                        ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        ctx.moveTo(cx - 9, cy);
+                        ctx.lineTo(cx + 9, cy);
+                        ctx.moveTo(cx, cy - 9);
+                        ctx.lineTo(cx, cy + 9);
+                        ctx.stroke();
+                    }
+                },
+                {
+                    id: 'rotating-snakes',
+                    name: 'Rotating Snakes',
+                    kind: 'Static image moves',
+                    category: 'Peripheral Drift',
+                    tagline: 'Nothing on this canvas is animated. Scan your eyes around.',
+                    proofOnLabel: 'Restore Full Color',
+                    proofOffLabel: 'Check Static Velocity',
+                    badgeProof: 'PROOF: 0.00 px/s motion',
+                    badgeIllusion: 'Let your eyes drift gently',
+                    science: 'Each repeating band follows an asymmetric brightness ramp (black → dark → white → bright midtone). Tiny involuntary eye movements (microsaccades) fire motion detectors with unequal timing, creating smooth phantom rotation.',
+                    defaults: { zoom: 1, flip: false },
+                    state: { zoom: 1, flip: false },
+                    controls: [
+                        { key: 'zoom', type: 'range', label: 'Image scale', min: 0.7, max: 1.4, step: 0.05, fmt: v => Math.round(v * 100) + '%' },
+                        { key: 'flip', type: 'toggle', label: 'Flip horizontally (reverse spin)' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+
+                        if (!rotSnakeImg.complete || rotSnakeImg.naturalWidth === 0) {
+                            ctx.fillStyle = '#666055';
+                            ctx.font = '500 13px "DM Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('Loading rotsnake.png…', w / 2, h / 2);
+                            return;
+                        }
+
+                        const iw = rotSnakeImg.naturalWidth;
+                        const ih = rotSnakeImg.naturalHeight;
+                        const pad = 20;
+                        const fitScale = Math.min((w - pad * 2) / iw, (h - pad * 2) / ih) * s.zoom;
+                        const drawW = iw * fitScale;
+                        const drawH = ih * fitScale;
+                        const dx = (w - drawW) / 2;
+                        const dy = (h - drawH) / 2;
+
+                        ctx.save();
+                        if (s.flip) {
+                            ctx.translate(w / 2, 0);
+                            ctx.scale(-1, 1);
+                            ctx.translate(-w / 2, 0);
+                        }
+                        if (pb > 0.02) {
+                            ctx.filter = `grayscale(${Math.round(pb * 100)}%) contrast(${Math.round(lerp(100, 45, pb))}%)`;
+                        }
+                        ctx.drawImage(rotSnakeImg, dx, dy, drawW, drawH);
+                        ctx.restore();
+
+                        if (pb > 0.2) {
+                            ctx.save();
+                            ctx.globalAlpha = clamp((pb - 0.2) / 0.6, 0, 1);
+                            ctx.fillStyle = 'rgba(22, 21, 19, 0.9)';
+                            ctx.fillRect(w / 2 - 118, h - 46, 236, 30);
+                            ctx.strokeStyle = '#e63946';
+                            ctx.strokeRect(w / 2 - 118, h - 46, 236, 30);
+                            ctx.fillStyle = '#fff';
+                            ctx.font = '500 12px "DM Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('Frame velocity: 0.00 px/s', w / 2, h - 31);
+                            ctx.restore();
+                        }
+                    }
+                },
+                {
+                    id: 'stepping-feet',
+                    name: 'Stepping Feet',
+                    kind: 'Constant speed tricks',
+                    category: 'Motion Contrast',
+                    tagline: 'Both shapes glide together at the exact same constant speed.',
+                    proofOnLabel: 'Restore Stripes',
+                    proofOffLabel: 'Fade Background Stripes',
+                    badgeProof: 'PROOF: Identical X position',
+                    badgeIllusion: 'Look between the feet',
+                    science: 'In Step mode, matching the foot width to an even number of stripes makes both edges hit high- and low-contrast bars simultaneously. Yellow surges on black and pauses on white; dark blue does the exact opposite. In Wiggle mode, the slanted edges cross boundaries out of phase so rigid bars appear to rock back and forth.',
+                    defaults: { mode: 'step', palette: 'blue-yellow', moving: true, hiContrast: true, barsPerFoot: 8, speed: 2.0, barW: 10 },
+                    state: { mode: 'step', palette: 'blue-yellow', moving: true, hiContrast: true, barsPerFoot: 8, speed: 2.0, barW: 10 },
+                    controls: [
+                        {
+                            key: 'mode', type: 'seg', label: 'Mode',
+                            options: [
+                                { value: 'step', label: 'Step' },
+                                { value: 'wiggle', label: 'Wiggle' }
+                            ],
+                            onChange(val, item) {
+                                if (val === 'wiggle') {
+                                    item.state.barsPerFoot = 4;
+                                    item.state.speed = 1.5;
+                                } else {
+                                    item.state.barsPerFoot = 8;
+                                    item.state.speed = 2.0;
+                                }
+                                buildControls(item);
+                            }
+                        },
+                        {
+                            key: 'palette', type: 'seg', label: 'Colors',
+                            options: [
+                                { value: 'blue-yellow', label: 'Blue/Yellow' },
+                                { value: 'mono', label: 'Black/White' },
+                                { value: 'red-cyan', label: 'Red/Cyan' }
+                            ]
+                        },
+                        { key: 'moving', type: 'toggle', label: 'Move' },
+                        { key: 'hiContrast', type: 'toggle', label: 'Hi contrast' },
+                        { key: 'barsPerFoot', type: 'range', label: 'Bars / foot', min: 2, max: 12, step: 2, fmt: v => String(v) },
+                        { key: 'speed', type: 'range', label: 'Speed', min: 0.5, max: 4.0, step: 0.1, fmt: v => v.toFixed(1) },
+                        { key: 'barW', type: 'range', label: 'Stripe width', min: 6, max: 28, step: 1, fmt: v => v + 'px' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        const baseContrast = s.hiContrast ? 1 : 0.6;
+                        const stripeStrength = baseContrast * (1 - pb);
+                        const lightVal = Math.round(lerp(132, 255, stripeStrength));
+                        const darkVal = Math.round(lerp(132, 0, stripeStrength));
+
+                        ctx.fillStyle = `rgb(${lightVal},${lightVal},${lightVal})`;
+                        ctx.fillRect(0, 0, w, h);
+
+                        const bw = s.barW;
+                        ctx.fillStyle = `rgb(${darkVal},${darkVal},${darkVal})`;
+                        for (let x = 0; x < w; x += bw * 2) {
+                            ctx.fillRect(x, 0, bw, h);
+                        }
+
+                        const isWiggle = s.mode === 'wiggle';
+                        const palettes = {
+                            'blue-yellow': ['#ffff00', '#00008b'],
+                            'mono': ['#ffffff', '#000000'],
+                            'red-cyan': ['#00f5ff', '#b00000']
+                        };
+                        const [topColor, botColor] = palettes[s.palette] || palettes['blue-yellow'];
+
+                        // Exact integer stripe-multiple geometry for maximum Stepping/Wiggle illusion
+                        const footW = isWiggle
+                            ? Math.max(bw * 1.5, s.barsPerFoot * bw * 0.5)
+                            : s.barsPerFoot * bw;
+                        const footH = isWiggle ? Math.round(h * 0.36) : Math.max(30, Math.min(44, Math.round(h * 0.085)));
+                        const skew = isWiggle ? bw * 1.0 : 0; // Top edge shifted by 1 bar (half a stripe cycle) out of phase
+                        const pad = 28;
+                        const minX = pad;
+                        const maxX = Math.max(minX, w - footW - skew - pad);
+                        const span = maxX - minX;
+
+                        const dtLocal = clamp(t - stepFeetLastT, 0, 0.05);
+                        stepFeetLastT = t;
+                        if (stepFeetPhase < 0 || stepFeetPhase > span) {
+                            stepFeetPhase = clamp(stepFeetPhase, 0, span);
+                        }
+                        if (s.moving && span > 0) {
+                            const pxPerSec = s.speed * 36;
+                            stepFeetPhase += stepFeetDir * pxPerSec * dtLocal;
+                            if (stepFeetPhase >= span) {
+                                stepFeetPhase = span;
+                                stepFeetDir = -1;
+                            } else if (stepFeetPhase <= 0) {
+                                stepFeetPhase = 0;
+                                stepFeetDir = 1;
+                            }
+                        }
+
+                        const posX = minX + stepFeetPhase;
+                        const gap = isWiggle ? Math.round(h * 0.08) : Math.round(h * 0.24);
+                        const topY = (h - gap) / 2 - footH;
+                        const botY = (h + gap) / 2;
+
+                        const drawShape = (x, y, fill) => {
+                            ctx.fillStyle = fill;
+                            if (isWiggle) {
+                                ctx.beginPath();
+                                ctx.moveTo(x + skew, y);
+                                ctx.lineTo(x + skew + footW, y);
+                                ctx.lineTo(x + footW, y + footH);
+                                ctx.lineTo(x, y + footH);
+                                ctx.closePath();
+                                ctx.fill();
+                            } else {
+                                ctx.fillRect(x, y, footW, footH);
+                            }
+                        };
+
+                        // Connecting alignment guides in proof mode
+                        if (pb > 0.04) {
+                            ctx.save();
+                            ctx.globalAlpha = pb;
+                            ctx.strokeStyle = '#c43728';
+                            ctx.lineWidth = 2;
+                            ctx.setLineDash([5, 4]);
+                            const ext = 18;
+                            if (isWiggle) {
+                                // Vertical X-alignment guides connecting both bars' left & right bottom corners
+                                ctx.beginPath();
+                                ctx.moveTo(posX, topY - ext);
+                                ctx.lineTo(posX, botY + footH + ext);
+                                ctx.moveTo(posX + footW + skew, topY - ext);
+                                ctx.lineTo(posX + footW + skew, botY + footH + ext);
+                                ctx.stroke();
+
+                                // Matching rigid outline around both slanted bars
+                                ctx.setLineDash([]);
+                                ctx.lineWidth = 1.6;
+                                for (const y of [topY, botY]) {
+                                    ctx.beginPath();
+                                    ctx.moveTo(posX + skew, y);
+                                    ctx.lineTo(posX + skew + footW, y);
+                                    ctx.lineTo(posX + footW, y + footH);
+                                    ctx.lineTo(posX, y + footH);
+                                    ctx.closePath();
+                                    ctx.stroke();
+                                }
+                            } else {
+                                ctx.beginPath();
+                                ctx.moveTo(posX, topY - ext);
+                                ctx.lineTo(posX, botY + footH + ext);
+                                ctx.moveTo(posX + footW, topY - ext);
+                                ctx.lineTo(posX + footW, botY + footH + ext);
+                                ctx.stroke();
+                            }
+                            ctx.restore();
+                        }
+
+                        drawShape(posX, topY, topColor);
+                        drawShape(posX, botY, botColor);
+                    }
+                },
+                {
+                    id: 'checker-shadow',
+                    name: 'Checker Shadow',
+                    kind: 'Same exact gray',
+                    category: 'Lightness Constancy',
+                    tagline: 'Tile A and Tile B are literally the exact same RGB color: #6F6F6F.',
+                    proofOnLabel: 'Hide Bridge Strips',
+                    proofOffLabel: 'Connect A & B',
+                    badgeProof: 'PROOF: A (#6F6F6F) === B (#6F6F6F)',
+                    badgeIllusion: 'Compare tile A and tile B',
+                    science: 'Your visual cortex automatically subtracts the cylinder’s shadow to estimate the “real” surface color. It decides B is bright white paint sitting in shade, while A is dark gray paint in full sunlight—even though both emit identical light (#6F6F6F).',
+                    defaults: { isolate: 0, zoom: 1 },
+                    state: { isolate: 0, zoom: 1 },
+                    controls: [
+                        { key: 'isolate', type: 'range', label: 'Isolate A & B squares', min: 0, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + '%' },
+                        { key: 'zoom', type: 'range', label: 'Image scale', min: 0.7, max: 1.25, step: 0.05, fmt: v => Math.round(v * 100) + '%' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+
+                        if (!checkerImg.complete || checkerImg.naturalWidth === 0) {
+                            ctx.fillStyle = '#666055';
+                            ctx.font = '500 13px "DM Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('Loading checkershadowillusion.png…', w / 2, h / 2);
+                            return;
+                        }
+
+                        const iw = checkerImg.naturalWidth;
+                        const ih = checkerImg.naturalHeight;
+                        const pad = 28;
+                        const fitScale = Math.min((w - pad * 2) / iw, (h - pad * 2) / ih) * s.zoom;
+                        const drawW = iw * fitScale;
+                        const drawH = ih * fitScale;
+                        const dx = (w - drawW) / 2;
+                        const dy = (h - drawH) / 2;
+
+                        // Helper: map normalized image coords (0..1) -> canvas px
+                        const pt = (nx, ny) => [dx + nx * drawW, dy + ny * drawH];
+
+                        // Draw the isolated-squares PNG first at full opacity (transparent background!)
+                        if (checkerSquaresImg.complete && checkerSquaresImg.naturalWidth > 0) {
+                            ctx.drawImage(checkerSquaresImg, dx, dy, drawW, drawH);
+                        }
+
+                        // Fade the full checkerboard scene OUT on top so A & B smoothly isolate
+                        if (s.isolate < 0.999) {
+                            ctx.save();
+                            ctx.globalAlpha = 1 - s.isolate;
+                            ctx.drawImage(checkerImg, dx, dy, drawW, drawH);
+                            ctx.restore();
+                        }
+
+                        // Measured exact pixel color of BOTH Tile A and Tile B in both PNGs
+                        const EXACT = '#6F6F6F'; // rgb(111, 111, 111)
+
+                        if (pb > 0.02) {
+                            ctx.save();
+                            ctx.globalAlpha = pb;
+
+                            // Two solid #6F6F6F bridge bars running inside Tile A down into Tile B
+                            // Framing the A and B letters cleanly so both tiles merge into one flat shade
+                            const leftTop = pt(0.484, 0.315);
+                            const leftBot = pt(0.467, 0.535);
+                            const rightTop = pt(0.556, 0.320);
+                            const rightBot = pt(0.539, 0.540);
+                            const barW = Math.max(12, drawW * 0.028);
+
+                            ctx.strokeStyle = EXACT;
+                            ctx.lineWidth = barW;
+                            ctx.lineCap = 'butt';
+                            ctx.beginPath();
+                            ctx.moveTo(leftTop[0], leftTop[1]);
+                            ctx.lineTo(leftBot[0], leftBot[1]);
+                            ctx.moveTo(rightTop[0], rightTop[1]);
+                            ctx.lineTo(rightBot[0], rightBot[1]);
+                            ctx.stroke();
+
+                            // Readout pill
+                            ctx.fillStyle = '#161513';
+                            const pillW = 248;
+                            const pillX = w / 2 - pillW / 2;
+                            const pillY = 18;
+                            ctx.beginPath();
+                            ctx.roundRect(pillX, pillY, pillW, 30, 8);
+                            ctx.fill();
+                            ctx.fillStyle = '#f6f1e7';
+                            ctx.font = '500 12px "DM Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('A: #6F6F6F  ===  B: #6F6F6F', w / 2, pillY + 15);
+                            ctx.restore();
+                        }
+                    }
+                },
+                {
+                    id: 'bistable-helix',
+                    name: 'Bistable Helix',
+                    kind: 'Flip the spin direction',
+                    category: 'Depth Ambiguity',
+                    tagline: 'Can you mentally flip whether this 3D helix spins clockwise or counter-clockwise?',
+                    proofOnLabel: 'Return to Ambiguous',
+                    proofOffLabel: 'Reveal Depth Cues',
+                    badgeProof: 'Depth cues forced active',
+                    badgeIllusion: 'Stare & flip spin direction',
+                    science: 'An orthographic projection removes perspective and occlusion, so front and back look mathematically identical. Without depth cues, your brain picks one 3D interpretation arbitrarily—and spontaneously flips between both.',
+                    defaults: { speed: 1.0, tilt: 18, cue: 'auto', dots: 22 },
+                    state: { speed: 1.0, tilt: 18, cue: 'auto', dots: 22 },
+                    controls: [
+                        {
+                            key: 'cue', type: 'seg', label: 'Depth cue mode',
+                            options: [
+                                { value: 'auto', label: 'None' },
+                                { value: 'cw', label: 'Force CW' },
+                                { value: 'ccw', label: 'Force CCW' }
+                            ]
+                        },
+                        { key: 'speed', type: 'range', label: 'Spin speed', min: 0.2, max: 2.5, step: 0.1, fmt: v => v.toFixed(1) + '×' },
+                        { key: 'tilt', type: 'range', label: 'Axis tilt', min: -35, max: 35, step: 1, fmt: v => v + '°' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        ctx.fillStyle = '#121316';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const cx = w / 2;
+                        const cy = h / 2;
+                        const radius = Math.min(w, h) * 0.23;
+                        const heightSpan = Math.min(w, h) * 0.62;
+                        const pairs = s.dots;
+                        const tiltRad = (s.tilt * Math.PI) / 180;
+                        const spin = t * s.speed * 1.15;
+
+                        const forceCue = pb > 0.5 ? (s.cue === 'auto' ? 'cw' : s.cue) : s.cue;
+                        const depthSign = forceCue === 'cw' ? 1 : forceCue === 'ccw' ? -1 : 0;
+
+                        const items = [];
+                        for (let i = 0; i < pairs; i++) {
+                            const frac = i / (pairs - 1);
+                            const y0 = (frac - 0.5) * heightSpan;
+                            const angle = frac * Math.PI * 2.6 + spin;
+
+                            const x1 = Math.cos(angle) * radius;
+                            const z1 = Math.sin(angle) * radius;
+                            const x2 = Math.cos(angle + Math.PI) * radius;
+                            const z2 = Math.sin(angle + Math.PI) * radius;
+
+                            const rot = (x, y) => [
+                                cx + x * Math.cos(tiltRad) - y * Math.sin(tiltRad),
+                                cy + x * Math.sin(tiltRad) + y * Math.cos(tiltRad)
+                            ];
+
+                            const p1 = rot(x1, y0);
+                            const p2 = rot(x2, y0);
+                            items.push({ p1, z1, p2, z2, zMid: (z1 + z2) / 2 });
+                        }
+
+                        if (depthSign !== 0) {
+                            items.sort((a, b) => (a.zMid - b.zMid) * depthSign);
+                        }
+
+                        for (const it of items) {
+                            const d1 = depthSign === 0 ? 0.5 : clamp((it.z1 * depthSign) / (radius * 2) + 0.5, 0, 1);
+                            const d2 = depthSign === 0 ? 0.5 : clamp((it.z2 * depthSign) / (radius * 2) + 0.5, 0, 1);
+
+                            // Connecting rung
+                            ctx.strokeStyle = depthSign === 0
+                                ? 'rgba(240, 236, 228, 0.52)'
+                                : `rgba(240, 236, 228, ${lerp(0.18, 0.72, (d1 + d2) / 2)})`;
+                            ctx.lineWidth = depthSign === 0 ? 2 : lerp(1, 3.2, (d1 + d2) / 2);
+                            ctx.beginPath();
+                            ctx.moveTo(it.p1[0], it.p1[1]);
+                            ctx.lineTo(it.p2[0], it.p2[1]);
+                            ctx.stroke();
+
+                            // Strand A node
+                            ctx.fillStyle = depthSign === 0
+                                ? '#f6f1e7'
+                                : `rgba(255, 198, 92, ${lerp(0.28, 1, d1)})`;
+                            ctx.beginPath();
+                            ctx.arc(it.p1[0], it.p1[1], depthSign === 0 ? 6.5 : lerp(3.5, 10.5, d1), 0, Math.PI * 2);
+                            ctx.fill();
+
+                            // Strand B node
+                            ctx.fillStyle = depthSign === 0
+                                ? '#f6f1e7'
+                                : `rgba(99, 199, 255, ${lerp(0.28, 1, d2)})`;
+                            ctx.beginPath();
+                            ctx.arc(it.p2[0], it.p2[1], depthSign === 0 ? 6.5 : lerp(3.5, 10.5, d2), 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                },
+                {
+                    id: 'hering-wundt',
+                    name: 'Hering & Wundt',
+                    kind: 'Parallel lines bow',
+                    category: 'Perspective Distortion',
+                    tagline: 'Both red vertical lines are dead straight and rigidly parallel.',
+                    proofOnLabel: 'Restore Rays',
+                    proofOffLabel: 'Fade Radiating Rays',
+                    badgeProof: 'PROOF: Constant spacing',
+                    badgeIllusion: 'Lines look bowed or pinched',
+                    science: 'Radiating lines create a strong impression of deep 3D perspective. Your brain expects lines crossing the foreground to bend outward (Hering) or inward (Wundt) as if receding toward a vanishing point.',
+                    defaults: { mode: 'hering', rays: 30, spread: 130 },
+                    state: { mode: 'hering', rays: 30, spread: 130 },
+                    controls: [
+                        {
+                            key: 'mode', type: 'seg', label: 'Variant',
+                            options: [
+                                { value: 'hering', label: 'Hering (bow out)' },
+                                { value: 'wundt', label: 'Wundt (pinch in)' }
+                            ]
+                        },
+                        { key: 'rays', type: 'range', label: 'Ray density', min: 10, max: 56, step: 2, fmt: v => v },
+                        { key: 'spread', type: 'range', label: 'Line spacing', min: 60, max: 220, step: 5, fmt: v => v + 'px' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        ctx.fillStyle = '#f8f5ee';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const cx = w / 2;
+                        const cy = h / 2;
+                        const rayAlpha = 1 - pb;
+                        const diag = Math.hypot(w, h);
+
+                        if (rayAlpha > 0.01) {
+                            ctx.save();
+                            ctx.globalAlpha = rayAlpha;
+                            ctx.strokeStyle = '#1b1a17';
+                            ctx.lineWidth = 1.3;
+
+                            const count = Math.round(s.rays);
+                            if (s.mode === 'hering') {
+                                for (let i = 0; i < count; i++) {
+                                    const ang = (i / count) * Math.PI;
+                                    ctx.beginPath();
+                                    ctx.moveTo(cx - Math.cos(ang) * diag, cy - Math.sin(ang) * diag);
+                                    ctx.lineTo(cx + Math.cos(ang) * diag, cy + Math.sin(ang) * diag);
+                                    ctx.stroke();
+                                }
+                            } else {
+                                const leftX = 36;
+                                const rightX = w - 36;
+                                for (let i = 0; i < count; i++) {
+                                    const y = (i / (count - 1)) * h;
+                                    ctx.beginPath();
+                                    ctx.moveTo(leftX, cy);
+                                    ctx.lineTo(cx, y);
+                                    ctx.lineTo(rightX, cy);
+                                    ctx.stroke();
+                                }
+                            }
+                            ctx.restore();
+                        }
+
+                        const half = s.spread / 2;
+                        ctx.strokeStyle = '#c83728';
+                        ctx.lineWidth = 4.5;
+                        ctx.beginPath();
+                        ctx.moveTo(cx - half, 36);
+                        ctx.lineTo(cx - half, h - 36);
+                        ctx.moveTo(cx + half, 36);
+                        ctx.lineTo(cx + half, h - 36);
+                        ctx.stroke();
+
+                        if (pb > 0.1) {
+                            ctx.save();
+                            ctx.globalAlpha = pb;
+                            ctx.strokeStyle = '#245e45';
+                            ctx.lineWidth = 1.8;
+                            ctx.setLineDash([5, 4]);
+                            ctx.font = '500 11px "DM Mono", monospace';
+                            ctx.fillStyle = '#245e45';
+                            ctx.textAlign = 'center';
+                            for (const frac of [0.22, 0.5, 0.78]) {
+                                const y = h * frac;
+                                ctx.beginPath();
+                                ctx.moveTo(cx - half, y);
+                                ctx.lineTo(cx + half, y);
+                                ctx.stroke();
+                                ctx.fillText(Math.round(s.spread) + ' px', cx, y - 7);
+                            }
+                            ctx.restore();
+                        }
+                    }
+                },
+                {
+                    id: 'ebbinghaus',
+                    name: 'Ebbinghaus',
+                    kind: 'Same orange circles',
+                    category: 'Size Contrast',
+                    tagline: 'Both orange center circles have the exact same pixel diameter.',
+                    proofOnLabel: 'Hide Calipers',
+                    proofOffLabel: 'Measure Both Circles',
+                    badgeProof: 'PROOF: Exact same radius',
+                    badgeIllusion: 'Watch them pulse opposite',
+                    science: 'Your visual system rarely judges size in isolation. Surrounded by giant discs, the orange circle feels shrunk; surrounded by tiny petals, the identical circle looks much bigger. Animate the rings to watch the effect breathe in real time.',
+                    defaults: { animate: true, radius: 28, delta: 0.92 },
+                    state: { animate: true, radius: 28, delta: 0.92 },
+                    controls: [
+                        { key: 'animate', type: 'toggle', label: 'Animate breathing rings' },
+                        { key: 'radius', type: 'range', label: 'Center circle size', min: 18, max: 40, step: 1, fmt: v => v + 'px' },
+                        { key: 'delta', type: 'range', label: 'Surround contrast', min: 0.2, max: 1, step: 0.05, fmt: v => Math.round(v * 100) + '%' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        ctx.fillStyle = '#f8f5ee';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const cy = h / 2;
+                        const sep = Math.min(w * 0.26, 200);
+                        const lx = w / 2 - sep;
+                        const rx = w / 2 + sep;
+                        const centerR = s.radius;
+
+                        const dtEbb = clamp(t - ebbLastT, 0, 0.05);
+                        ebbLastT = t;
+                        if (s.animate) {
+                            ebbPhase += dtEbb;
+                        }
+
+                        const wave = Math.sin(ebbPhase * 1.45);
+                        const m = wave * s.delta; // -1..1
+
+                        const surroundAlpha = 1 - pb * 0.72;
+
+                        const drawRing = (cx, big) => {
+                            const amount = (big ? 1 : -1) * m; // +1 = big discs, -1 = tiny discs
+                            const norm = (amount + 1) / 2; // 0..1
+                            const dotR = lerp(centerR * 0.36, centerR * 1.45, norm);
+                            const orbitR = lerp(centerR * 1.62, centerR * 3.15, norm);
+                            const count = 6; // constant count so discs never pop or jump angles
+
+                            ctx.save();
+                            ctx.globalAlpha = surroundAlpha;
+                            ctx.fillStyle = '#1e242b';
+                            for (let i = 0; i < count; i++) {
+                                const a = (i / count) * Math.PI * 2 + ebbPhase * 0.16 * (big ? 1 : -1);
+                                ctx.beginPath();
+                                ctx.arc(cx + Math.cos(a) * orbitR, cy + Math.sin(a) * orbitR, dotR, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                            ctx.restore();
+                        };
+
+                        drawRing(lx, true);
+                        drawRing(rx, false);
+
+                        // Exact identical center circles
+                        ctx.fillStyle = '#e85d26';
+                        ctx.beginPath();
+                        ctx.arc(lx, cy, centerR, 0, Math.PI * 2);
+                        ctx.arc(rx, cy, centerR, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // Proof calipers across top & bottom tangents
+                        if (pb > 0.04) {
+                            ctx.save();
+                            ctx.globalAlpha = pb;
+                            ctx.strokeStyle = '#161513';
+                            ctx.lineWidth = 2;
+                            ctx.setLineDash([6, 4]);
+                            ctx.beginPath();
+                            ctx.moveTo(lx - centerR - 24, cy - centerR);
+                            ctx.lineTo(rx + centerR + 24, cy - centerR);
+                            ctx.moveTo(lx - centerR - 24, cy + centerR);
+                            ctx.lineTo(rx + centerR + 24, cy + centerR);
+                            ctx.stroke();
+                            ctx.setLineDash([]);
+
+                            ctx.fillStyle = '#161513';
+                            ctx.font = '500 12px "DM Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(`d₁ = d₂ = ${centerR * 2} px`, w / 2, cy - centerR - 14);
+                            ctx.restore();
+                        }
+                    }
+                },
+                {
+                    id: 'hermann-grid',
+                    name: 'Scintillating Grid',
+                    kind: 'Phantom black dots',
+                    category: 'Lateral Inhibition',
+                    tagline: 'White dots flicker black in your peripheral vision—stare straight at one and it turns pure white.',
+                    proofOnLabel: 'Restore Grid',
+                    proofOffLabel: 'Isolate One Dot',
+                    badgeProof: 'PROOF: Every dot is pure #ffffff',
+                    badgeIllusion: 'Look around the intersections',
+                    science: 'Retinal ganglion cells amplify contrast through lateral inhibition: a bright intersection surrounded by dark squares gets inhibited differently than a straight bar, creating phantom dark specks everywhere except your fovea.',
+                    defaults: { size: 54, gap: 11, dot: 1 },
+                    state: { size: 54, gap: 11, dot: 1 },
+                    controls: [
+                        { key: 'size', type: 'range', label: 'Square size', min: 34, max: 80, step: 2, fmt: v => v + 'px' },
+                        { key: 'gap', type: 'range', label: 'Grid line width', min: 6, max: 18, step: 1, fmt: v => v + 'px' },
+                        { key: 'dot', type: 'range', label: 'Dot contrast', min: 0, max: 1, step: 0.05, fmt: v => Math.round(v * 100) + '%' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        ctx.fillStyle = '#0c0c0c';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const step = s.size + s.gap;
+                        const cols = Math.floor((w - 40) / step);
+                        const rows = Math.floor((h - 40) / step);
+                        const gridW = cols * step + s.gap;
+                        const gridH = rows * step + s.gap;
+                        const ox = (w - gridW) / 2;
+                        const oy = (h - gridH) / 2;
+
+                        // Gray grid bars
+                        ctx.fillStyle = `rgba(145, 145, 145, ${1 - pb * 0.88})`;
+                        for (let c = 0; c <= cols; c++) {
+                            ctx.fillRect(ox + c * step, oy, s.gap, gridH);
+                        }
+                        for (let r = 0; r <= rows; r++) {
+                            ctx.fillRect(ox, oy + r * step, gridW, s.gap);
+                        }
+
+                        // Bright white intersection dots
+                        const dotR = s.gap * 0.72;
+                        ctx.fillStyle = `rgba(255, 255, 255, ${lerp(0.2, 1, s.dot)})`;
+                        for (let r = 1; r < rows; r++) {
+                            for (let c = 1; c < cols; c++) {
+                                const px = ox + c * step + s.gap / 2;
+                                const py = oy + r * step + s.gap / 2;
+                                ctx.beginPath();
+                                ctx.arc(px, py, dotR, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                        }
+
+                        if (pb > 0.15) {
+                            ctx.save();
+                            ctx.globalAlpha = clamp((pb - 0.15) / 0.65, 0, 1);
+                            ctx.fillStyle = 'rgba(196, 55, 40, 0.94)';
+                            ctx.fillRect(w / 2 - 128, h - 46, 256, 28);
+                            ctx.fillStyle = '#fff';
+                            ctx.font = '500 12px "DM Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.fillText('Every dot is pure #ffffff', w / 2, h - 28);
+                            ctx.restore();
+                        }
+                    }
+                },
+                {
+                    id: 'trapezoidal-grid',
+                    name: 'Trapezoidal Grid',
+                    kind: 'Squares warp into waves',
+                    category: 'Geometrical Distortion',
+                    tagline: 'Every black and white cell is a rigid 90° square on a dead-straight grid.',
+                    proofOnLabel: 'Restore Corner Dots',
+                    proofOffLabel: 'Fade Corner Dots',
+                    badgeProof: 'PROOF: All grid lines are 90° straight',
+                    badgeIllusion: 'Stare at the center',
+                    science: 'Paired opposite-color corner squares inside each tile create strong local diagonal brightness cues. Flipping their orientation between checkerboard quadrants makes straight horizontal and vertical grid lines appear to bend into bulging trapezoids.',
+                    defaults: { boxes: 16, dotScale: 0.25, padScale: 0.05, flip: false },
+                    state: { boxes: 16, dotScale: 0.25, padScale: 0.05, flip: false },
+                    controls: [
+                        { key: 'boxes', type: 'range', label: 'Boxes per row', min: 8, max: 24, step: 4, fmt: v => `${v}×${v}` },
+                        { key: 'dotScale', type: 'range', label: 'Inner dot size', min: 0.12, max: 0.34, step: 0.01, fmt: v => Math.round(v * 100) + '%' },
+                        { key: 'padScale', type: 'range', label: 'Inner dot padding', min: 0, max: 0.14, step: 0.01, fmt: v => Math.round(v * 100) + '%' },
+                        { key: 'flip', type: 'toggle', label: 'Flip dot orientation' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        ctx.fillStyle = '#dcdcdc';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const boxAmountByRow = Math.round(s.boxes);
+                        const gridCell = boxAmountByRow / 4;
+                        const canvasSize = Math.max(200, Math.min(w, h) - 44);
+                        const ox = (w - canvasSize) / 2;
+                        const oy = (h - canvasSize) / 2;
+
+                        const boxSize = canvasSize / boxAmountByRow;
+                        const insideBoxSize = boxSize * s.dotScale;
+                        const insideBoxPadding = boxSize * s.padScale;
+                        const dotAlpha = 1 - pb;
+
+                        // Ported directly from user's p5.js Trapezoidal Grid algorithm
+                        let rotate = !s.flip;
+
+                        for (let k = 0; k < 4; k++) {
+                            for (let z = 0; z < 4; z++) {
+                                for (let i = 0; i < gridCell; i++) {
+                                    for (let j = 0; j < gridCell; j++) {
+                                        const isBlack = ((i % 2) - (j % 2)) === 0;
+                                        const bg = isBlack ? '#000000' : '#ffffff';
+                                        const fg = isBlack ? '#ffffff' : '#000000';
+                                        const x = ox + (z * gridCell + i) * boxSize;
+                                        const y = oy + (k * gridCell + j) * boxSize;
+
+                                        ctx.fillStyle = bg;
+                                        ctx.fillRect(x, y, boxSize + 0.35, boxSize + 0.35);
+
+                                        if (dotAlpha > 0.01) {
+                                            ctx.save();
+                                            ctx.globalAlpha = dotAlpha;
+                                            ctx.fillStyle = fg;
+                                            const far = boxSize - insideBoxSize - insideBoxPadding;
+                                            if (rotate) {
+                                                ctx.fillRect(
+                                                    x + insideBoxPadding,
+                                                    y + insideBoxPadding,
+                                                    insideBoxSize,
+                                                    insideBoxSize
+                                                );
+                                                ctx.fillRect(
+                                                    x + far,
+                                                    y + far,
+                                                    insideBoxSize,
+                                                    insideBoxSize
+                                                );
+                                            } else {
+                                                ctx.fillRect(
+                                                    x + far,
+                                                    y + insideBoxPadding,
+                                                    insideBoxSize,
+                                                    insideBoxSize
+                                                );
+                                                ctx.fillRect(
+                                                    x + insideBoxPadding,
+                                                    y + far,
+                                                    insideBoxSize,
+                                                    insideBoxSize
+                                                );
+                                            }
+                                            ctx.restore();
+                                        }
+                                    }
+                                }
+                                rotate = !rotate;
+                            }
+                            rotate = !rotate;
+                        }
+
+                        // Proof overlay: crisp straight grid lines proving 0° warp
+                        if (pb > 0.04) {
+                            ctx.save();
+                            ctx.globalAlpha = pb;
+                            ctx.strokeStyle = '#c43728';
+                            ctx.lineWidth = 1.4;
+                            for (let n = 0; n <= boxAmountByRow; n++) {
+                                const px = ox + n * boxSize;
+                                const py = oy + n * boxSize;
+                                ctx.beginPath();
+                                ctx.moveTo(px, oy);
+                                ctx.lineTo(px, oy + canvasSize);
+                                ctx.moveTo(ox, py);
+                                ctx.lineTo(ox + canvasSize, py);
+                                ctx.stroke();
+                            }
+                            ctx.restore();
+                        }
+                    }
+                },
+                {
+                    id: 'disappearing-circle',
+                    name: 'Disappearing Circle',
+                    kind: 'Vanishing ring of dots',
+                    category: 'Motion & Adaptation',
+                    tagline: 'Stare at the center + — the steady gray circles fade while bright & opposite flashes chase around.',
+                    proofOnLabel: 'Resume Illusion',
+                    proofOffLabel: 'Freeze & Show Shades',
+                    badgeProof: 'PROOF: All 20 circles stay intact',
+                    badgeIllusion: 'Fixate on the center +',
+                    science: 'Every circle stays in place at the exact same size. Only two brightness states chase around the ring—white (255) and mid-gray (150) directly opposite—against static gray (109) discs on vivid red (#ff0b00). Your adapted retina fades the unchanged gray discs into the background.',
+                    defaults: { count: 20, interval: 50, bgMode: 'red' },
+                    state: { count: 20, interval: 50, bgMode: 'red' },
+                    controls: [
+                        { key: 'count', type: 'range', label: 'Circle count', min: 10, max: 32, step: 2, fmt: v => v },
+                        { key: 'interval', type: 'range', label: 'Step interval', min: 25, max: 200, step: 5, fmt: v => v + 'ms' },
+                        {
+                            key: 'bgMode', type: 'seg', label: 'Background',
+                            options: [
+                                { value: 'red', label: 'Classic Red' },
+                                { value: 'teal', label: 'Teal' },
+                                { value: 'gray', label: 'Neutral' }
+                            ]
+                        }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        const bgs = {
+                            red: 'rgb(255, 11, 0)',
+                            teal: 'rgb(0, 148, 138)',
+                            gray: 'rgb(185, 185, 185)'
+                        };
+                        ctx.fillStyle = bgs[s.bgMode] || bgs.red;
+                        ctx.fillRect(0, 0, w, h);
+
+                        const canvasSize = Math.min(w, h);
+                        const cx = w / 2;
+                        const cy = h / 2;
+                        const count = Math.round(s.count);
+                        const angleSlice = (Math.PI * 2) / count;
+                        const circleRadius = (canvasSize / 1.8) / 2;
+                        const dotRadius = ((canvasSize / count) * 1.5) / 2;
+                        const pointerSize = canvasSize / 45;
+
+                        const highlightIdx = pb > 0.5
+                            ? 0
+                            : Math.floor((t * 1000) / s.interval) % count;
+                        const oppositeIdx = (highlightIdx + count / 2) % count;
+
+                        // Ring of circles (exact user brightness values: 255, 150, 109)
+                        for (let i = 0; i < count; i++) {
+                            const angle = i * angleSlice;
+                            const x = cx + circleRadius * Math.cos(angle);
+                            const y = cy + circleRadius * Math.sin(angle);
+
+                            let shade = 109;
+                            if (i === highlightIdx) shade = 255;
+                            else if (i === oppositeIdx) shade = 150;
+
+                            ctx.fillStyle = `rgb(${shade}, ${shade}, ${shade})`;
+                            ctx.beginPath();
+                            ctx.arc(x, y, dotRadius, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            if (pb > 0.2 && (i === highlightIdx || i === oppositeIdx)) {
+                                ctx.save();
+                                ctx.globalAlpha = clamp((pb - 0.2) / 0.6, 0, 1);
+                                ctx.strokeStyle = '#111111';
+                                ctx.lineWidth = 2;
+                                ctx.stroke();
+                                ctx.fillStyle = '#111111';
+                                ctx.font = '500 11px "DM Mono", monospace';
+                                ctx.textAlign = 'center';
+                                ctx.textBaseline = 'middle';
+                                ctx.fillText(String(shade), x, y);
+                                ctx.restore();
+                            }
+                        }
+
+                        // Central black fixation crosshair
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(cx, cy + pointerSize);
+                        ctx.lineTo(cx, cy - pointerSize);
+                        ctx.moveTo(cx + pointerSize, cy);
+                        ctx.lineTo(cx - pointerSize, cy);
+                        ctx.stroke();
+
+                        if (pb > 0.2) {
+                            ctx.save();
+                            ctx.globalAlpha = clamp((pb - 0.2) / 0.6, 0, 1);
+                            ctx.fillStyle = 'rgba(22, 21, 19, 0.92)';
+                            const pillW = 286;
+                            ctx.beginPath();
+                            ctx.roundRect(cx - pillW / 2, h - 46, pillW, 30, 8);
+                            ctx.fill();
+                            ctx.fillStyle = '#f6f1e7';
+                            ctx.font = '500 11px "DM Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('Shades: 255 (lead) · 150 (opp) · 109 (rest)', cx, h - 31);
+                            ctx.restore();
+                        }
+                    }
+                },
+                {
+                    id: 'static-confusion',
+                    name: 'Static Confusion',
+                    kind: 'Still image gallery',
+                    category: 'Static Confusion',
+                    tagline: 'Look closely — your brain builds the illusion from a completely still image.',
+                    proofOnLabel: 'Hide Spotter Tips',
+                    proofOffLabel: 'Show Spotter Tips',
+                    badgeProof: 'TIP: Inspect the details',
+                    badgeIllusion: 'Look closely',
+                    science: 'Even without motion, ambiguous contours, contrast, and learned 3D assumptions can make a single fixed image flip between competing interpretations.',
+                    slides: STATIC_CONFUSION_IMAGES,
+                    defaults: { zoom: 1, flip: false },
+                    state: { zoom: 1, flip: false },
+                    controls: [
+                        { key: 'zoom', type: 'range', label: 'Image scale', min: 0.7, max: 1.3, step: 0.05, fmt: v => Math.round(v * 100) + '%' },
+                        { key: 'flip', type: 'toggle', label: 'Flip horizontally' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        const slide = STATIC_CONFUSION_IMAGES[slideIdx];
+                        ctx.fillStyle = slide.bg || '#f6f1e7';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const img = slide._img;
+                        if (slide._failed) {
+                            ctx.fillStyle = '#c43728';
+                            ctx.font = '500 13px "DM Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(`Could not load ${slide.src}`, w / 2, h / 2);
+                            return;
+                        }
+
+                        if (!img.complete || img.naturalWidth === 0) {
+                            ctx.fillStyle = '#666055';
+                            ctx.font = '500 13px "DM Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(`Loading ${slide.src}…`, w / 2, h / 2);
+                            return;
+                        }
+
+                        const iw = img.naturalWidth;
+                        const ih = img.naturalHeight;
+                        const padX = 28;
+                        const padY = 48;
+                        const fitScale = Math.min((w - padX * 2) / iw, (h - padY * 2) / ih) * s.zoom;
+                        const drawW = iw * fitScale;
+                        const drawH = ih * fitScale;
+                        const dx = (w - drawW) / 2;
+                        const dy = (h - drawH) / 2;
+
+                        ctx.save();
+                        if (s.flip) {
+                            ctx.translate(w / 2, 0);
+                            ctx.scale(-1, 1);
+                            ctx.translate(-w / 2, 0);
+                        }
+                        ctx.drawImage(img, dx, dy, drawW, drawH);
+                        if (slide._proofImg && slide._proofImg.complete && slide._proofImg.naturalWidth > 0 && pb > 0.01) {
+                            ctx.globalAlpha = pb;
+                            ctx.drawImage(slide._proofImg, dx, dy, drawW, drawH);
+                        }
+                        ctx.restore();
+
+                        const tips = slide.tips && slide.tips.length ? slide.tips : null;
+                        if (pb > 0.08 && tips) {
+                            ctx.save();
+                            ctx.globalAlpha = pb;
+                            ctx.font = '500 11.5px "DM Mono", monospace';
+                            const maxLineW = Math.max(...tips.map(line => ctx.measureText(line).width));
+                            const boxW = Math.min(w - 36, Math.max(240, maxLineW + 40));
+                            const boxH = tips.length > 1 ? 18 + tips.length * 18 : 34;
+                            const bx = (w - boxW) / 2;
+                            const by = h - boxH - 18;
+                            ctx.fillStyle = 'rgba(22, 21, 19, 0.9)';
+                            ctx.beginPath();
+                            ctx.roundRect(bx, by, boxW, boxH, 10);
+                            ctx.fill();
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            tips.forEach((line, idx) => {
+                                ctx.fillStyle = idx === 0 ? '#f6f1e7' : '#d3cab9';
+                                const ly = tips.length === 1 ? by + boxH / 2 : by + 19 + idx * 18;
+                                ctx.fillText(line, w / 2, ly, boxW - 20);
+                            });
+                            ctx.restore();
+                        }
+                    }
+                },
+                {
+                    id: 'motion-aftereffect',
+                    name: 'Motion Aftereffect',
+                    kind: 'Waterfall illusion',
+                    category: 'Motion Adaptation',
+                    tagline: 'Fixate on the red + through at least 3 cycles and watch the resting Buddha breathe.',
+                    proofOnLabel: 'Restore Motion',
+                    proofOffLabel: 'Freeze & Prove Static',
+                    badgeProof: 'PROOF: Static image (0.00 px/s)',
+                    badgeIllusion: 'Fixate on the red +',
+                    science: 'Continuous radial motion fatigues direction-selective neurons in visual area MT. When the pattern stops and the static Buddha appears, opposing motion neurons rebound unchecked—making the still image appear to expand (after contraction) or shrink (after expansion).',
+                    defaults: { running: false, direction: 'contract', buddha: true, cps: 4.0 },
+                    state: { running: false, direction: 'contract', buddha: true, cps: 4.0 },
+                    controls: [
+                        {
+                            key: 'running', type: 'toggle', label: 'Start / Stop'
+                        },
+                        {
+                            key: 'direction', type: 'seg', label: 'Direction',
+                            options: [
+                                { value: 'contract', label: 'Contract' },
+                                { value: 'expand', label: 'Expand' }
+                            ]
+                        },
+                        { key: 'buddha', type: 'toggle', label: 'Buddha resting figure' },
+                        { key: 'cps', type: 'range', label: 'Speed (cps)', min: 1.0, max: 8.0, step: 0.5, fmt: v => v.toFixed(1) + ' cps' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        ctx.fillStyle = '#808080';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const dtMae = clamp(t - maeLastT, 0, 0.05);
+                        maeLastT = t;
+
+                        const MOTION_DUR = 8.0;
+                        const REST_DUR = 5.0;
+                        const CYCLE_DUR = MOTION_DUR + REST_DUR;
+
+                        const forceStatic = pb > 0.5;
+                        let isRestPhase = false;
+                        let cycleProgress = 0;
+
+                        if (s.running && !forceStatic) {
+                            maeCycleT = (maeCycleT + dtMae) % CYCLE_DUR;
+                            isRestPhase = maeCycleT >= MOTION_DUR;
+                            if (!isRestPhase) {
+                                const dirSign = s.direction === 'expand' ? 1 : -1;
+                                maePhase += dirSign * s.cps * dtMae;
+                                cycleProgress = maeCycleT / MOTION_DUR;
+                            } else {
+                                cycleProgress = (maeCycleT - MOTION_DUR) / REST_DUR;
+                            }
+                        } else if (forceStatic) {
+                            isRestPhase = s.buddha;
+                        }
+
+                        const cx = w / 2;
+                        const cy = h / 2;
+                        const R = Math.max(110, Math.min(w, h) * 0.46);
+                        const dotR = Math.max(16, R * 0.085);
+
+                        const showingBuddha = isRestPhase && s.buddha && buddhaImg.complete && buddhaImg.naturalWidth > 0;
+
+                        if (showingBuddha) {
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+                            ctx.clip();
+
+                            const iw = buddhaImg.naturalWidth;
+                            const ih = buddhaImg.naturalHeight;
+                            const scale = Math.max((R * 2) / iw, (R * 2) / ih);
+                            const drawW = iw * scale;
+                            const drawH = ih * scale;
+                            ctx.drawImage(buddhaImg, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+                            ctx.restore();
+                        } else {
+                            // Logarithmic polar checkerboard (24 wedges = 6 per quadrant)
+                            const wedges = 24;
+                            const dA = (Math.PI * 2) / wedges;
+                            const dLogR = 0.28; // one ring thickness in log-radius space
+                            const cycleLog = dLogR * 2; // black + white pair
+                            const logRMax = Math.log(R);
+                            const logRMin = Math.log(Math.max(4, dotR * 0.7));
+                            const phaseFrac = ((maePhase % 1) + 1) % 1;
+
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+                            ctx.clip();
+
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+                            const startK = Math.floor((logRMin - phaseFrac * cycleLog) / dLogR) - 2;
+                            const endK = Math.ceil((logRMax - phaseFrac * cycleLog) / dLogR) + 2;
+
+                            ctx.fillStyle = '#000000';
+                            for (let k = endK; k >= startK; k--) {
+                                const lrOut = (k + 1) * dLogR + phaseFrac * cycleLog;
+                                const lrIn = k * dLogR + phaseFrac * cycleLog;
+                                if (lrOut <= logRMin || lrIn >= logRMax) continue;
+
+                                const rOut = Math.min(R, Math.exp(lrOut));
+                                const rIn = Math.max(2, Math.exp(lrIn) * 0.99);
+                                const parity = ((k % 2) + 2) % 2;
+
+                                ctx.beginPath();
+                                for (let j = parity; j < wedges; j += 2) {
+                                    const a0 = j * dA - Math.PI / 2;
+                                    const a1 = a0 + dA;
+                                    ctx.moveTo(cx + Math.cos(a0) * rOut, cy + Math.sin(a0) * rOut);
+                                    ctx.arc(cx, cy, rOut, a0, a1, false);
+                                    ctx.lineTo(cx + Math.cos(a1) * rIn, cy + Math.sin(a1) * rIn);
+                                    ctx.arc(cx, cy, rIn, a1, a0, true);
+                                    ctx.closePath();
+                                }
+                                ctx.fill();
+                            }
+                            ctx.restore();
+                        }
+
+                        // Central blue fixation disc + red cross (hidden during the resting Buddha phase)
+                        if (!showingBuddha) {
+                            ctx.fillStyle = '#0000ff';
+                            ctx.beginPath();
+                            ctx.arc(cx, cy, dotR, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            // Subtle cycle progress ring around fixation dot when active
+                            if (s.running && !forceStatic) {
+                                ctx.strokeStyle = isRestPhase ? '#ffe01b' : '#ffffff';
+                                ctx.lineWidth = 2.5;
+                                ctx.beginPath();
+                                ctx.arc(cx, cy, dotR + 3.5, -Math.PI / 2, -Math.PI / 2 + cycleProgress * Math.PI * 2);
+                                ctx.stroke();
+                            }
+
+                            const crossHalf = Math.max(6, dotR * 0.56);
+                            ctx.strokeStyle = '#ff0000';
+                            ctx.lineWidth = 2.2;
+                            ctx.beginPath();
+                            ctx.moveTo(cx - crossHalf, cy);
+                            ctx.lineTo(cx + crossHalf, cy);
+                            ctx.moveTo(cx, cy - crossHalf);
+                            ctx.lineTo(cx, cy + crossHalf);
+                            ctx.stroke();
+                        }
+
+                        // Status pill at bottom
+                        const statusText = forceStatic
+                            ? 'STATIC — 0.00 px/s (any motion is in your brain!)'
+                            : !s.running
+                                ? 'Toggle Start / Stop to begin cycle'
+                                : isRestPhase
+                                    ? (showingBuddha
+                                        ? 'REST — Keep staring at the center (observe the aftereffect)'
+                                        : 'REST — Keep staring at the red + (observe the aftereffect)')
+                                    : (s.direction === 'contract' ? 'CONTRACTING' : 'EXPANDING') + ' — Keep eyes fixed on the red +';
+
+                        ctx.save();
+                        ctx.fillStyle = forceStatic ? 'rgba(196, 55, 40, 0.94)' : 'rgba(22, 21, 19, 0.82)';
+                        ctx.font = '500 11px "DM Mono", monospace';
+                        const pillW = Math.min(w - 24, ctx.measureText(statusText).width + 26);
+                        const pillY = h - 38;
+                        ctx.beginPath();
+                        ctx.roundRect(cx - pillW / 2, pillY, pillW, 26, 999);
+                        ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(statusText, cx, pillY + 13);
+                        ctx.restore();
+                    }
+                },
+                {
+                    id: 'impossible-shapes',
+                    name: 'Impossible Shapes',
+                    kind: 'Fork & 4-to-3 bars',
+                    category: 'Impossible Geometry',
+                    tagline: 'Two flat 2D line drawings whose ends contradict each other.',
+                    proofOnLabel: 'Restore Full Drawing',
+                    proofOffLabel: 'Expose Contradictions',
+                    badgeProof: 'PROOF: Locally valid, globally impossible',
+                    badgeIllusion: 'Count the ends on both sides',
+                    science: 'Your visual cortex reconstructs 3D form from local edge junctions. On the impossible fork (blivet), two square beams on top share interior lines with three round rods below. On the impossible bars, four red ends on the left merge into just three beam ends on the right by sharing the middle edges.',
+                    defaults: { view: 'both', rotation: 0, zoom: 1, flip: false, autoSpin: false },
+                    state: { view: 'both', rotation: 0, zoom: 1, flip: false, autoSpin: false },
+                    controls: [
+                        {
+                            key: 'view', type: 'seg', label: 'Show shape',
+                            options: [
+                                { value: 'both', label: 'Both' },
+                                { value: 'fork', label: 'Fork' },
+                                { value: 'bars', label: 'Bars' }
+                            ]
+                        },
+                        { key: 'rotation', type: 'range', label: 'Rotation', min: -180, max: 180, step: 5, fmt: v => v + '°' },
+                        { key: 'zoom', type: 'range', label: 'Scale', min: 0.6, max: 1.4, step: 0.05, fmt: v => Math.round(v * 100) + '%' },
+                        { key: 'flip', type: 'toggle', label: 'Flip horizontally' },
+                        { key: 'autoSpin', type: 'toggle', label: 'Slow rotation' }
+                    ],
+                    onReset() {
+                        impSpinAngle = 0;
+                    },
+                    draw(ctx, w, h, t, pb, s) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const dtImp = clamp(t - impLastT, 0, 0.05);
+                        impLastT = t;
+                        if (s.autoSpin) {
+                            impSpinAngle += dtImp * 0.45;
+                        }
+
+                        const drawPath = (commands, fillColor) => {
+                            const path = new Path2D(commands);
+                            if (fillColor) {
+                                ctx.fillStyle = fillColor;
+                                ctx.fill(path);
+                            }
+                            ctx.stroke(path);
+                        };
+
+                        const drawFork = () => {
+                            ctx.save();
+                            ctx.strokeStyle = '#080808';
+                            ctx.lineWidth = 5;
+                            const orange = '#f45b18';
+
+                            // The same edges describe two beams at the top and three rods below.
+                            drawPath('M17 422 L269 78 444 177 469 237 227 568');
+                            drawPath('M51 468 L293 138 382 187');
+                            drawPath('M107 476 L313 189');
+                            drawPath('M141 518 L382 187');
+                            drawPath('M191 525 L444 177');
+                            drawPath('M293 138 L313 189 361 216 382 187 Z', orange);
+
+                            for (const [x, y] of [[34, 445], [124, 497], [209, 548]]) {
+                                ctx.beginPath();
+                                ctx.ellipse(x, y, 29, 10, Math.PI / 3.3, 0, 2 * Math.PI);
+                                ctx.fillStyle = orange;
+                                ctx.fill();
+                                ctx.stroke();
+                            }
+
+                            // Proof overlay: highlight the contradictory shared interior lines
+                            if (pb > 0.03) {
+                                ctx.save();
+                                ctx.globalAlpha = pb;
+                                ctx.strokeStyle = '#c43728';
+                                ctx.lineWidth = 6.5;
+                                ctx.setLineDash([12, 9]);
+                                drawPath('M51 468 L293 138');
+                                drawPath('M107 476 L313 189');
+                                drawPath('M141 518 L382 187');
+                                drawPath('M191 525 L444 177');
+                                ctx.setLineDash([]);
+
+                                // Midpoint split bar separating the 2-beam top from the 3-rod bottom
+                                ctx.strokeStyle = 'rgba(22, 21, 19, 0.72)';
+                                ctx.lineWidth = 3;
+                                ctx.setLineDash([8, 6]);
+                                ctx.beginPath();
+                                ctx.moveTo(95, 255);
+                                ctx.lineTo(395, 425);
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+                            ctx.restore();
+                        };
+
+                        const drawBars = (ox, oy) => {
+                            ctx.save();
+                            ctx.translate(ox, oy);
+                            ctx.scale(0.88, 0.88);
+                            ctx.strokeStyle = '#39252b';
+                            ctx.lineWidth = 4;
+                            ctx.lineJoin = 'round';
+                            ctx.lineCap = 'round';
+
+                            const red = '#ed1724';
+                            const white = '#ffffff';
+
+                            // Exact parallel geometry so 4 left red ends merge seamlessly into 3 right ends
+                            const x0 = 6, y0 = 18;
+                            const vx = 398, vy = 30;
+                            const dx = 23, bh = 42;
+                            const stubY = dx * (vy / vx);
+                            const dy = bh + stubY;
+                            const sx = 2 * dx, sy = 2 * dy;
+
+                            const drawPoly = (pts, fillColor, close = false) => {
+                                ctx.beginPath();
+                                ctx.moveTo(pts[0][0], pts[0][1]);
+                                for (let i = 1; i < pts.length; i++) {
+                                    ctx.lineTo(pts[i][0], pts[i][1]);
+                                }
+                                if (close) ctx.closePath();
+                                if (fillColor) {
+                                    ctx.fillStyle = fillColor;
+                                    ctx.fill();
+                                }
+                                ctx.stroke();
+                            };
+
+                            const drawRedCap = k => {
+                                const x = x0 + k * sx;
+                                const y = y0 + k * sy;
+                                drawPoly([
+                                    [x, y],
+                                    [x + dx, y + dy],
+                                    [x + dx, y + dy + bh],
+                                    [x, y + bh]
+                                ], red, true);
+                            };
+
+                            // First beam
+                            drawPoly([
+                                [x0, y0],
+                                [x0 + vx, y0 + vy],
+                                [x0 + vx + dx, y0 + vy + dy],
+                                [x0 + vx + dx, y0 + vy + dy + bh],
+                                [x0 + dx, y0 + dy + bh],
+                                [x0, y0 + bh]
+                            ], white, true);
+                            drawRedCap(0);
+                            drawPoly([[x0 + dx, y0 + dy], [x0 + vx + dx, y0 + vy + dy]]);
+
+                            // Second left end — merges into the shared middle beam
+                            const x1 = x0 + sx, y1 = y0 + sy;
+                            drawRedCap(1);
+                            drawPoly([
+                                [x1 + dx, y1 + dy],
+                                [x1 + dx + vx, y1 + dy + vy],
+                                [x1 + dx + vx + dx, y1 + dy + vy + dy]
+                            ]);
+                            drawPoly([[x1 + dx, y1 + dy + bh], [x1 + sx, y1 + sy]]);
+
+                            // Third left end — shares the middle beam's front face
+                            const x2 = x0 + 2 * sx, y2 = y0 + 2 * sy;
+                            drawRedCap(2);
+                            drawPoly([
+                                [x2, y2],
+                                [x2 + vx, y2 + vy],
+                                [x2 + vx, y2 + vy + bh],
+                                [x2 + dx, y2 + dy]
+                            ]);
+                            drawPoly([[x2 + dx, y2 + dy + bh], [x2 + sx, y2 + sy]]);
+
+                            // Fourth beam
+                            const x3 = x0 + 3 * sx, y3 = y0 + 3 * sy;
+                            drawPoly([
+                                [x3, y3],
+                                [x3 + vx, y3 + vy],
+                                [x3 + vx + dx, y3 + vy + dy],
+                                [x3 + vx + dx, y3 + vy + dy + bh],
+                                [x3 + dx, y3 + dy + bh],
+                                [x3, y3 + bh]
+                            ], white, true);
+                            drawRedCap(3);
+                            drawPoly([[x3 + dx, y3 + dy], [x3 + vx + dx, y3 + vy + dy]]);
+
+                            // Proof overlay: highlight the merged middle edges & split line
+                            if (pb > 0.03) {
+                                ctx.save();
+                                ctx.globalAlpha = pb;
+                                ctx.strokeStyle = '#c43728';
+                                ctx.lineWidth = 6;
+                                ctx.setLineDash([12, 9]);
+                                drawPoly([
+                                    [x1 + dx, y1 + dy],
+                                    [x1 + dx + vx, y1 + dy + vy],
+                                    [x1 + dx + vx + dx, y1 + dy + vy + dy]
+                                ]);
+                                drawPoly([
+                                    [x2, y2],
+                                    [x2 + vx, y2 + vy],
+                                    [x2 + vx, y2 + vy + bh],
+                                    [x2 + dx, y2 + dy]
+                                ]);
+                                ctx.setLineDash([]);
+
+                                ctx.strokeStyle = 'rgba(22, 21, 19, 0.72)';
+                                ctx.lineWidth = 3;
+                                ctx.setLineDash([8, 6]);
+                                ctx.beginPath();
+                                ctx.moveTo(286, 10);
+                                ctx.lineTo(286, 405);
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+                            ctx.restore();
+                        };
+
+                        const showFork = s.view === 'both' || s.view === 'fork';
+                        const showBars = s.view === 'both' || s.view === 'bars';
+
+                        // Compute bounding box of visible shape(s) in drawing units
+                        const barsOx = showFork ? 475 : 0;
+                        const barsOy = showFork ? 145 : 0;
+                        const barsMinX = barsOx + 6 * 0.88;
+                        const barsMaxX = barsOx + 566 * 0.88;
+                        const barsMinY = barsOy + 18 * 0.88;
+                        const barsMaxY = barsOy + 406 * 0.88;
+
+                        let minX, maxX, minY, maxY;
+                        if (showFork && showBars) {
+                            minX = 10;
+                            maxX = barsMaxX;
+                            minY = Math.min(72, barsMinY);
+                            maxY = Math.max(578, barsMaxY);
+                        } else if (showFork) {
+                            minX = 10;
+                            maxX = 476;
+                            minY = 72;
+                            maxY = 578;
+                        } else {
+                            minX = barsMinX;
+                            maxX = barsMaxX;
+                            minY = barsMinY;
+                            maxY = barsMaxY;
+                        }
+
+                        const boxW = maxX - minX;
+                        const boxH = maxY - minY;
+                        const boxCx = (minX + maxX) / 2;
+                        const boxCy = (minY + maxY) / 2;
+
+                        const pad = 48;
+                        const fitScale = Math.min((w - pad * 2) / boxW, (h - pad * 2) / boxH) * s.zoom;
+                        const totalRot = (s.rotation * Math.PI) / 180 + impSpinAngle;
+
+                        ctx.save();
+                        ctx.translate(w / 2, h / 2);
+                        if (s.flip) {
+                            ctx.scale(-1, 1);
+                        }
+                        if (totalRot !== 0) {
+                            ctx.rotate(totalRot);
+                        }
+                        ctx.scale(fitScale, fitScale);
+                        ctx.translate(-boxCx, -boxCy);
+                        ctx.lineJoin = 'round';
+                        ctx.lineCap = 'round';
+
+                        if (showFork) drawFork();
+                        if (showBars) drawBars(barsOx, barsOy);
+                        ctx.restore();
+
+                        // Upright proof caption pill at bottom
+                        if (pb > 0.08) {
+                            ctx.save();
+                            ctx.globalAlpha = pb;
+                            const msg = s.view === 'fork'
+                                ? 'Top: 2 square beams  ·  Bottom: 3 round rods (shared dashed lines)'
+                                : s.view === 'bars'
+                                    ? 'Left: 4 red ends  ·  Right: 3 beam ends (middle two merge into one)'
+                                    : 'Fork: 2 beams vs 3 rods  ·  Bars: 4 left ends vs 3 right ends';
+                            ctx.font = '500 11.5px "DM Mono", monospace';
+                            const pillW = Math.min(w - 28, ctx.measureText(msg).width + 28);
+                            const pillH = 30;
+                            const px = (w - pillW) / 2;
+                            const py = h - pillH - 18;
+                            ctx.fillStyle = 'rgba(22, 21, 19, 0.92)';
+                            ctx.beginPath();
+                            ctx.roundRect(px, py, pillW, pillH, 8);
+                            ctx.fill();
+                            ctx.fillStyle = '#f6f1e7';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(msg, w / 2, py + pillH / 2);
+                            ctx.restore();
+                        }
+                    }
+                },
+                {
+                    id: 'kinetic-depth',
+                    name: 'Kinetic Depth',
+                    kind: 'Structure-from-motion',
+                    category: '3D Motion Illusion',
+                    tagline: 'Identical flat 2D dots with zero shading or perspective—yet motion makes a solid 3D shape snap into existence.',
+                    proofOnLabel: 'Hide Depth Cues',
+                    proofOffLabel: 'Reveal 2D Tracks & Depth',
+                    badgeProof: 'PROOF: Pure 2D orthographic dots (red = front, blue = back)',
+                    badgeIllusion: 'Drag to rotate · Pause to watch 3D vanish',
+                    science: 'In the Kinetic Depth Effect (structure-from-motion), your visual cortex infers a rigid 3D surface solely from how 2D dots accelerate and reverse at the edges. Because there is no perspective or shading, rotation is bistable—your brain can flip which side is in front, and freezing motion collapses the shape into flat noise.',
+                    draggable: true,
+                    defaults: { shape: 'cylinder', speed: 0.9, dots: 360, dotSize: 2.8, paused: false },
+                    state: { shape: 'cylinder', speed: 0.9, dots: 360, dotSize: 2.8, paused: false },
+                    controls: [
+                        {
+                            key: 'shape',
+                            type: 'seg',
+                            label: '3D dot cloud',
+                            options: [
+                                { value: 'cylinder', label: 'Cylinder' },
+                                { value: 'sphere', label: 'Sphere' },
+                                { value: 'torus', label: 'Torus' },
+                                { value: 'helix', label: 'Helix' }
+                            ]
+                        },
+                        { key: 'speed', type: 'range', label: 'Spin speed', min: 0, max: 2.5, step: 0.05, fmt: v => v.toFixed(2) + '×' },
+                        { key: 'dots', type: 'range', label: 'Dot count', min: 100, max: 750, step: 10, fmt: v => v },
+                        { key: 'dotSize', type: 'range', label: 'Dot size', min: 1.5, max: 5, step: 0.1, fmt: v => v.toFixed(1) + 'px' },
+                        { key: 'paused', type: 'toggle', label: 'Pause motion (freeze 2D)' }
+                    ],
+                    onReset() {
+                        kdeYaw = 0;
+                        kdePitch = 0.22;
+                        kdeVelYaw = 0;
+                        kdeVelPitch = 0;
+                    },
+                    draw(ctx, w, h, t, pb, s) {
+                        const dt = Math.min(0.05, Math.max(0, t - kdeLastT));
+                        kdeLastT = t;
+
+                        if (!kdeDragging) {
+                            if (!s.paused) {
+                                kdeYaw += dt * s.speed * 1.15;
+                            }
+                            kdeYaw += kdeVelYaw * dt;
+                            kdePitch = clamp(kdePitch + kdeVelPitch * dt, -1.45, 1.45);
+                            const damp = Math.pow(0.06, dt);
+                            kdeVelYaw *= damp;
+                            kdeVelPitch *= damp;
+                            if (Math.abs(kdeVelYaw) < 0.002) kdeVelYaw = 0;
+                            if (Math.abs(kdeVelPitch) < 0.002) kdeVelPitch = 0;
+                        }
+
+                        ctx.fillStyle = '#131210';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const cx = w / 2;
+                        const cy = h / 2;
+                        const scale = Math.min(w, h) * 0.37;
+                        const cosY = Math.cos(kdeYaw);
+                        const sinY = Math.sin(kdeYaw);
+                        const cosX = Math.cos(kdePitch);
+                        const sinX = Math.sin(kdePitch);
+
+                        const cloud = KDE_CLOUDS[s.shape] || KDE_CLOUDS.cylinder;
+                        const count = Math.min(cloud.length, Math.round(s.dots));
+
+                        // Proof mode: show 2D oscillation paths for 8 sample dots
+                        if (pb > 0.02) {
+                            ctx.save();
+                            ctx.strokeStyle = `rgba(246, 241, 231, ${0.22 * pb})`;
+                            ctx.lineWidth = 1;
+                            const steps = 48;
+                            for (let k = 0; k < 8; k++) {
+                                const p = cloud[Math.floor((k * count) / 8)];
+                                ctx.beginPath();
+                                for (let j = 0; j <= steps; j++) {
+                                    const ang = (j / steps) * Math.PI * 2;
+                                    const cA = Math.cos(ang);
+                                    const sA = Math.sin(ang);
+                                    const x1 = p[0] * cA - p[2] * sA;
+                                    const z1 = p[0] * sA + p[2] * cA;
+                                    const y2 = p[1] * cosX - z1 * sinX;
+                                    const sx = cx + x1 * scale;
+                                    const sy = cy + y2 * scale;
+                                    if (j === 0) ctx.moveTo(sx, sy);
+                                    else ctx.lineTo(sx, sy);
+                                }
+                                ctx.stroke();
+                            }
+                            ctx.restore();
+                        }
+
+                        // Project all dots using pure orthographic projection
+                        const projected = new Array(count);
+                        for (let i = 0; i < count; i++) {
+                            const p = cloud[i];
+                            const x1 = p[0] * cosY - p[2] * sinY;
+                            const z1 = p[0] * sinY + p[2] * cosY;
+                            const y2 = p[1] * cosX - z1 * sinX;
+                            const z2 = p[1] * sinX + z1 * cosX;
+                            projected[i] = { x: cx + x1 * scale, y: cy + y2 * scale, z: z2 };
+                        }
+
+                        if (pb > 0.02) {
+                            projected.sort((a, b) => a.z - b.z);
+                        }
+
+                        const baseR = s.dotSize;
+                        for (let i = 0; i < count; i++) {
+                            const d = projected[i];
+                            if (pb < 0.01) {
+                                // Pure illusion: identical flat 2D dots, zero depth cues
+                                ctx.fillStyle = '#f6f1e7';
+                                ctx.beginPath();
+                                ctx.arc(d.x, d.y, baseR, 0, Math.PI * 2);
+                                ctx.fill();
+                            } else {
+                                const front = d.z >= 0;
+                                const depthFactor = clamp((d.z + 1) * 0.5, 0, 1);
+                                const r = lerp(baseR, baseR * (0.68 + depthFactor * 0.62), pb);
+                                const targetR = front ? 232 : 94;
+                                const targetG = front ? 93 : 143;
+                                const targetB = front ? 74 : 168;
+                                const cr = Math.round(lerp(246, targetR, pb));
+                                const cg = Math.round(lerp(241, targetG, pb));
+                                const cb = Math.round(lerp(231, targetB, pb));
+                                const alpha = lerp(1, front ? 0.98 : 0.45, pb);
+                                ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha})`;
+                                ctx.beginPath();
+                                ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                        }
+
+                        // Subtle bottom caption pill
+                        const msg = pb > 0.5
+                            ? 'Red: front hemisphere  ·  Blue: back hemisphere  ·  Rings: flat 2D dot paths'
+                            : (s.paused && !kdeDragging && Math.abs(kdeVelYaw) < 0.05)
+                                ? 'Paused — 3D collapses into flat 2D dots (drag canvas to rotate)'
+                                : 'Drag anywhere to rotate in 3D  ·  Zero perspective or shading';
+                        ctx.save();
+                        ctx.font = '500 11.5px "DM Mono", monospace';
+                        const pillW = Math.min(w - 28, ctx.measureText(msg).width + 26);
+                        const pillH = 28;
+                        const px = (w - pillW) / 2;
+                        const py = h - pillH - 18;
+                        ctx.fillStyle = 'rgba(255, 253, 248, 0.1)';
+                        ctx.beginPath();
+                        ctx.roundRect(px, py, pillW, pillH, 999);
+                        ctx.fill();
+                        ctx.fillStyle = 'rgba(246, 241, 231, 0.85)';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(msg, w / 2, py + pillH / 2);
+                        ctx.restore();
+                    }
+                }
+            ];
+
+            /* ============================================================
+               UI RENDERING
+               ============================================================ */
+            function buildNav() {
+                ILLUSIONS.forEach((item, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'illusion-tab' + (idx === activeIdx ? ' active' : '');
+                    btn.innerHTML = `
+                        <span class="tab-num">${String(idx + 1).padStart(2, '0')}</span>
+                        <span class="tab-text">
+                            <span class="tab-name">${item.name}</span>
+                            <span class="tab-kind">${item.kind}</span>
+                        </span>
+                    `;
+                    btn.addEventListener('click', () => selectIllusion(idx));
+                    navRail.appendChild(btn);
+                });
+            }
+
+            function getActiveSlide(item) {
+                return item.slides ? item.slides[slideIdx] : null;
+            }
+
+            function hasProofFor(item) {
+                const slide = getActiveSlide(item);
+                if (!slide) return true;
+                return Boolean((slide.tips && slide.tips.length) || slide.proofSrc);
+            }
+
+            function syncProofUI() {
+                const item = ILLUSIONS[activeIdx];
+                const slide = getActiveSlide(item);
+                const hasProof = hasProofFor(item);
+                if (!hasProof) proofMode = false;
+
+                proofBtn.hidden = !hasProof;
+                proofBtn.classList.toggle('active', proofMode);
+                proofBtnLabel.textContent = proofMode
+                    ? (slide?.proofOnLabel || item.proofOnLabel)
+                    : (slide?.proofOffLabel || item.proofOffLabel);
+                stageBadge.classList.toggle('proof-on', proofMode);
+                stageBadgeText.textContent = proofMode
+                    ? (slide?.badgeProof || item.badgeProof)
+                    : (slide?.badgeIllusion || item.badgeIllusion);
+            }
+
+            function syncPanelMeta() {
+                const item = ILLUSIONS[activeIdx];
+                const slide = getActiveSlide(item);
+                const hasSlides = Boolean(item.slides && item.slides.length);
+
+                slideNav.hidden = !hasSlides;
+                stageWrap.classList.toggle('has-slide-nav', hasSlides);
+                if (hasSlides) {
+                    const total = item.slides.length;
+                    slideNavCount.textContent = `${slideIdx + 1} / ${total}`;
+                    slidePrevBtn.disabled = total <= 1;
+                    slideNextBtn.disabled = total <= 1;
+                }
+
+                panelCategory.textContent = slide?.category || item.category;
+                panelTitle.textContent = slide?.title || item.name;
+                panelTagline.textContent = slide?.tagline || item.tagline;
+                scienceText.textContent = slide?.science || item.science;
+                syncProofUI();
+            }
+
+            function selectSlide(idx) {
+                const item = ILLUSIONS[activeIdx];
+                if (!item.slides || item.slides.length <= 1) return;
+                slideIdx = (idx + item.slides.length) % item.slides.length;
+                proofMode = false;
+                proofBlend = 0;
+                syncPanelMeta();
+            }
+
+            function buildControls(item) {
+                controlsGroup.innerHTML = '';
+
+                item.controls.forEach(ctrl => {
+                    if (ctrl.type === 'range') {
+                        const row = document.createElement('div');
+                        row.className = 'control-row';
+                        const valSpan = document.createElement('span');
+                        valSpan.className = 'control-val';
+                        valSpan.textContent = ctrl.fmt(item.state[ctrl.key]);
+
+                        const label = document.createElement('div');
+                        label.className = 'control-label';
+                        label.innerHTML = `<span>${ctrl.label}</span>`;
+                        label.appendChild(valSpan);
+
+                        const input = document.createElement('input');
+                        input.type = 'range';
+                        input.min = ctrl.min;
+                        input.max = ctrl.max;
+                        input.step = ctrl.step;
+                        input.value = item.state[ctrl.key];
+                        input.addEventListener('input', () => {
+                            const num = parseFloat(input.value);
+                            item.state[ctrl.key] = num;
+                            valSpan.textContent = ctrl.fmt(num);
+                        });
+
+                        row.appendChild(label);
+                        row.appendChild(input);
+                        controlsGroup.appendChild(row);
+                    } else if (ctrl.type === 'seg') {
+                        const row = document.createElement('div');
+                        row.className = 'control-row';
+                        const label = document.createElement('div');
+                        label.className = 'control-label';
+                        label.textContent = ctrl.label;
+                        const group = document.createElement('div');
+                        group.className = 'seg-group';
+
+                        ctrl.options.forEach(opt => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'seg-btn' + (item.state[ctrl.key] === opt.value ? ' active' : '');
+                            btn.textContent = opt.label;
+                            btn.addEventListener('click', () => {
+                                item.state[ctrl.key] = opt.value;
+                                group.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+                                btn.classList.add('active');
+                                if (typeof ctrl.onChange === 'function') {
+                                    ctrl.onChange(opt.value, item);
+                                }
+                            });
+                            group.appendChild(btn);
+                        });
+
+                        row.appendChild(label);
+                        row.appendChild(group);
+                        controlsGroup.appendChild(row);
+                    } else if (ctrl.type === 'toggle') {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'toggle-btn' + (item.state[ctrl.key] ? ' active' : '');
+                        const sync = () => {
+                            btn.classList.toggle('active', Boolean(item.state[ctrl.key]));
+                            btn.innerHTML = `<span>${ctrl.label}</span><span>${item.state[ctrl.key] ? 'ON' : 'OFF'}</span>`;
+                        };
+                        sync();
+                        btn.addEventListener('click', () => {
+                            item.state[ctrl.key] = !item.state[ctrl.key];
+                            sync();
+                        });
+                        controlsGroup.appendChild(btn);
+                    }
+                });
+
+                const reset = document.createElement('button');
+                reset.type = 'button';
+                reset.className = 'reset-btn';
+                reset.textContent = 'Reset controls';
+                reset.addEventListener('click', () => {
+                    Object.assign(item.state, item.defaults);
+                    if (typeof item.onReset === 'function') item.onReset();
+                    proofMode = false;
+                    syncProofUI();
+                    buildControls(item);
+                });
+                controlsGroup.appendChild(reset);
+            }
+
+            function selectIllusion(idx, startSlideIdx) {
+                activeIdx = (idx + ILLUSIONS.length) % ILLUSIONS.length;
+                proofMode = false;
+                proofBlend = 0;
+
+                const item = ILLUSIONS[activeIdx];
+                if (item.slides && typeof startSlideIdx === 'number') {
+                    slideIdx = clamp(startSlideIdx, 0, item.slides.length - 1);
+                }
+
+                const tabs = navRail.querySelectorAll('.illusion-tab');
+                tabs.forEach((t, i) => t.classList.toggle('active', i === activeIdx));
+                tabs[activeIdx]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+
+                syncPanelMeta();
+                buildControls(item);
+                canvas.style.cursor = item.draggable ? 'grab' : '';
+                canvas.style.touchAction = item.draggable ? 'none' : 'manipulation';
+            }
+
+            proofBtn.addEventListener('click', () => {
+                if (!hasProofFor(ILLUSIONS[activeIdx])) return;
+                proofMode = !proofMode;
+                syncProofUI();
+            });
+
+            slidePrevBtn.addEventListener('click', () => selectSlide(slideIdx - 1));
+            slideNextBtn.addEventListener('click', () => selectSlide(slideIdx + 1));
+
+            document.getElementById('prev-btn').addEventListener('click', () => selectIllusion(activeIdx - 1));
+            document.getElementById('next-btn').addEventListener('click', () => selectIllusion(activeIdx + 1));
+
+            canvas.addEventListener('pointerdown', e => {
+                const item = ILLUSIONS[activeIdx];
+                if (!item.draggable) return;
+                kdeDragging = true;
+                kdeDragId = e.pointerId;
+                kdeLastX = e.clientX;
+                kdeLastY = e.clientY;
+                kdeVelYaw = 0;
+                kdeVelPitch = 0;
+                canvas.style.cursor = 'grabbing';
+                try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+            });
+            canvas.addEventListener('pointermove', e => {
+                if (!kdeDragging || e.pointerId !== kdeDragId) return;
+                const dx = e.clientX - kdeLastX;
+                const dy = e.clientY - kdeLastY;
+                kdeLastX = e.clientX;
+                kdeLastY = e.clientY;
+                kdeYaw += dx * 0.0085;
+                kdePitch = clamp(kdePitch + dy * 0.0085, -1.45, 1.45);
+                kdeVelYaw = dx * 0.35;
+                kdeVelPitch = dy * 0.35;
+            });
+            const endKdeDrag = e => {
+                if (!kdeDragging || (e.pointerId !== undefined && e.pointerId !== kdeDragId)) return;
+                kdeDragging = false;
+                kdeDragId = null;
+                if (ILLUSIONS[activeIdx]?.draggable) {
+                    canvas.style.cursor = 'grab';
+                }
+            };
+            canvas.addEventListener('pointerup', endKdeDrag);
+            canvas.addEventListener('pointercancel', endKdeDrag);
+
+            let touchStartX = null;
+            let touchStartY = null;
+            canvas.addEventListener('touchstart', e => {
+                const item = ILLUSIONS[activeIdx];
+                if (!item.slides || item.slides.length <= 1 || e.touches.length !== 1) return;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+            canvas.addEventListener('touchend', e => {
+                const item = ILLUSIONS[activeIdx];
+                if (touchStartX === null || !item.slides || item.slides.length <= 1 || e.changedTouches.length !== 1) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                touchStartX = null;
+                touchStartY = null;
+                if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                    selectSlide(slideIdx + (dx < 0 ? 1 : -1));
+                }
+            }, { passive: true });
+
+            window.addEventListener('keydown', e => {
+                if (e.target.tagName === 'INPUT') return;
+                const item = ILLUSIONS[activeIdx];
+                if (e.key === 'ArrowRight') {
+                    if (item.slides && slideIdx < item.slides.length - 1) {
+                        selectSlide(slideIdx + 1);
+                    } else {
+                        const nextIdx = (activeIdx + 1) % ILLUSIONS.length;
+                        selectIllusion(nextIdx, ILLUSIONS[nextIdx].slides ? 0 : undefined);
+                    }
+                } else if (e.key === 'ArrowLeft') {
+                    if (item.slides && slideIdx > 0) {
+                        selectSlide(slideIdx - 1);
+                    } else {
+                        const prevIdx = (activeIdx - 1 + ILLUSIONS.length) % ILLUSIONS.length;
+                        selectIllusion(prevIdx, ILLUSIONS[prevIdx].slides ? ILLUSIONS[prevIdx].slides.length - 1 : undefined);
+                    }
+                } else if (e.key === ' ' || e.key.toLowerCase() === 'r') {
+                    e.preventDefault();
+                    if (hasProofFor(item)) {
+                        proofMode = !proofMode;
+                        syncProofUI();
+                    }
+                }
+            });
+
+            window.addEventListener('resize', resize);
+
+            function frame(now) {
+                const dt = Math.min(0.05, (now - lastTime) / 1000);
+                lastTime = now;
+                elapsed += dt;
+
+                const target = proofMode ? 1 : 0;
+                proofBlend += (target - proofBlend) * Math.min(1, dt * 8.5);
+                if (Math.abs(target - proofBlend) < 0.002) proofBlend = target;
+
+                const item = ILLUSIONS[activeIdx];
+                item.draw(ctx, width, height, elapsed, proofBlend, item.state);
+
+                requestAnimationFrame(frame);
+            }
+
+            buildNav();
+            resize();
+            selectIllusion(0);
+            requestAnimationFrame(frame);
+        })();
+    </script>
+</body>
+
+</html>

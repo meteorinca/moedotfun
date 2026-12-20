@@ -5,6 +5,11 @@
     "icon": "odds"
   },
   {
+    "title": "Optical Illusions",
+    "link": "demos/optical-illusions/index.html",
+    "icon": "illusions"
+  },
+  {
     "title": "Lo-Fi",
     "link": "demos/lofi-beat-maker/index.html",
     "icon": "lofi"
