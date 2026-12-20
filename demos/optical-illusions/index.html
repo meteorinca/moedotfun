@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Optical Illusions | moe.fun</title>
-    <link rel="icon" href="../../assets/logo.png" type="image/png">
+    <link rel="icon" href="../../assets/favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -714,6 +714,79 @@
             const checkerSquaresImg = new Image();
             checkerSquaresImg.src = 'checkershadowillusionSquares.png';
 
+            const svgUri = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+
+            const KANIZSA_SVG = svgUri(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 520" width="600" height="520">
+  <rect width="600" height="520" fill="#f6f1e7"/>
+  <g stroke="#161513" stroke-width="4" fill="none" stroke-linejoin="miter">
+    <polygon points="300,382 182,178 418,178"/>
+  </g>
+  <g fill="#161513">
+    <circle cx="300" cy="96" r="56"/>
+    <circle cx="152" cy="366" r="56"/>
+    <circle cx="448" cy="366" r="56"/>
+  </g>
+  <polygon points="300,96 152,366 448,366" fill="#f6f1e7"/>
+</svg>`);
+
+            const KANIZSA_PROOF_SVG = svgUri(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 520" width="600" height="520">
+  <rect width="600" height="520" fill="#f6f1e7"/>
+  <g stroke="#161513" stroke-width="4" fill="none" stroke-linejoin="miter">
+    <polygon points="300,382 182,178 418,178"/>
+  </g>
+  <g fill="#161513" opacity="0.22">
+    <circle cx="300" cy="96" r="56"/>
+    <circle cx="152" cy="366" r="56"/>
+    <circle cx="448" cy="366" r="56"/>
+  </g>
+  <polygon points="300,96 152,366 448,366" fill="#f6f1e7" stroke="#c43728" stroke-width="3.5" stroke-dasharray="10,8"/>
+  <g fill="#c43728">
+    <circle cx="300" cy="96" r="4"/>
+    <circle cx="152" cy="366" r="4"/>
+    <circle cx="448" cy="366" r="4"/>
+  </g>
+</svg>`);
+
+            const MULLER_LYER_SVG = svgUri(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380">
+  <rect width="640" height="380" fill="#f6f1e7"/>
+  <g stroke="#161513" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Top line: inward-pointing fins (looks longer) -->
+    <line x1="170" y1="125" x2="470" y2="125"/>
+    <polyline points="122,77 170,125 122,173"/>
+    <polyline points="518,77 470,125 518,173"/>
+    <!-- Bottom line: outward-pointing fins (looks shorter) -->
+    <line x1="170" y1="255" x2="470" y2="255"/>
+    <polyline points="218,207 170,255 218,303"/>
+    <polyline points="422,207 470,255 422,303"/>
+  </g>
+</svg>`);
+
+            const MULLER_LYER_PROOF_SVG = svgUri(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380">
+  <rect width="640" height="380" fill="#f6f1e7"/>
+  <g stroke="#161513" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.16">
+    <polyline points="122,77 170,125 122,173"/>
+    <polyline points="518,77 470,125 518,173"/>
+    <polyline points="218,207 170,255 218,303"/>
+    <polyline points="422,207 470,255 422,303"/>
+  </g>
+  <g stroke="#c43728" stroke-width="2.5" stroke-dasharray="7,6">
+    <line x1="170" y1="68" x2="170" y2="312"/>
+    <line x1="470" y1="68" x2="470" y2="312"/>
+  </g>
+  <g stroke="#161513" stroke-width="7" stroke-linecap="round">
+    <line x1="170" y1="125" x2="470" y2="125"/>
+    <line x1="170" y1="255" x2="470" y2="255"/>
+  </g>
+  <g fill="#c43728" font-family="monospace" font-size="16" font-weight="600" text-anchor="middle">
+    <text x="320" y="108">300 px</text>
+    <text x="320" y="238">300 px</text>
+  </g>
+</svg>`);
+
             // Static Confusion image list — drop new image files into this folder
             // and add either a filename string ('example.png') or an object below:
             const STATIC_CONFUSION_IMAGES = [
@@ -731,14 +804,70 @@
                         'Young’s ear = Old’s eye  ·  Young’s chin = Old’s nose',
                         'Young’s necklace = Old’s mouth'
                     ]
+                },
+                {
+                    src: 'thedress.jpg',
+                    title: 'The Dress',
+                    category: 'Color Constancy',
+                    tagline: 'Is this dress blue & black, or white & gold?',
+                    proofOnLabel: 'Hide Explanation',
+                    proofOffLabel: 'Show Real Colors',
+                    badgeProof: 'PROOF: The dress is actually blue & black',
+                    badgeIllusion: 'What colors do you see first?',
+                    science: 'Because the photo is overexposed with an ambiguous background, your visual cortex has to guess the lighting. If it assumes the dress is in cool shadow, it subtracts blue and you see white & gold. If it assumes warm harsh light, it subtracts yellow and you see blue & black.',
+                    tips: [
+                        'Actually blue & black — lighting assumption flips the colors',
+                        'Cool-shadow assumption → white & gold  ·  Warm-light → blue & black'
+                    ]
+                },
+                {
+                    src: 'ponzo.jpg',
+                    bg: '#ffffff',
+                    title: 'Ponzo Illusion',
+                    category: 'Perspective Distortion',
+                    tagline: 'Both blue bars are the exact same length—even though the top bar looks much wider.',
+                    proofOnLabel: 'Hide Explanation',
+                    proofOffLabel: 'Check the Bars',
+                    badgeProof: 'PROOF: Both blue bars are 100% identical',
+                    badgeIllusion: 'Compare the two blue bars on the track',
+                    science: 'Converging railroad tracks trick your brain into applying linear perspective: the upper bar appears farther away while taking up the same retinal width, so your visual cortex scales it up as a physically larger object. The red parallel lines on the right prove they match exactly.',
+                    tips: [
+                        'Upper & lower blue bars are identical in pixel width',
+                        'Converging rails fake depth, inflating the upper bar'
+                    ]
+                },
+                {
+                    src: KANIZSA_SVG,
+                    proofSrc: KANIZSA_PROOF_SVG,
+                    title: 'Kanizsa Triangle',
+                    category: 'Illusory Contours',
+                    tagline: 'There is no white triangle drawn here—only three Pac-Man circles and three bent lines.',
+                    proofOnLabel: 'Restore Pac-Men',
+                    proofOffLabel: 'Reveal Phantom Edges',
+                    badgeProof: 'PROOF: Zero triangle lines exist in the middle',
+                    badgeIllusion: 'Notice the glowing white triangle',
+                    science: 'Your visual cortex is wired to complete missing edges behind occluding shapes (modal completion). Three aligned cutouts trick your brain into inventing sharp bright edges and a slightly whiter central triangle that isn’t physically present.',
+                    tips: [
+                        'Red dashed lines mark contours your brain invented',
+                        'No color difference exists inside vs. outside the triangle'
+                    ]
+                },
+                {
+                    src: MULLER_LYER_SVG,
+                    proofSrc: MULLER_LYER_PROOF_SVG,
+                    title: 'Müller-Lyer Illusion',
+                    category: 'Length Distortion',
+                    tagline: 'Which horizontal shaft is longer? Both are mathematically identical.',
+                    proofOnLabel: 'Restore Arrowheads',
+                    proofOffLabel: 'Measure Both Shafts',
+                    badgeProof: 'PROOF: Both shafts are exactly 300 px',
+                    badgeIllusion: 'Compare the two horizontal shafts',
+                    science: 'Even when you know they match, the inward-facing fins make the top line look noticeably longer than the bottom line with outward fins. One leading explanation links the angles to familiar 3D room corners: inward fins mimic a receding interior corner (farther, therefore longer).',
+                    tips: [
+                        'Both horizontal shafts start and end at the exact same x-coordinates',
+                        'Red guides align the endpoints vertically'
+                    ]
                 }
-                // {
-                //     src: 'next-illusion.png',
-                //     title: 'Next Illusion',
-                //     tagline: 'What do you see first?',
-                //     science: 'Short explanation of why your brain flips.',
-                //     tips: ['Optional tip line 1', 'Optional tip line 2']
-                // }
             ].map(entry => {
                 const slide = typeof entry === 'string' ? { src: entry } : { ...entry };
                 slide._img = new Image();
@@ -750,6 +879,9 @@
                 }
                 return slide;
             });
+
+            const elephantImg = new Image();
+            elephantImg.src = 'elephant-legs.jpg';
 
             const buddhaImg = new Image();
             buddhaImg.src = 'buddha.png';
@@ -2151,14 +2283,14 @@
                 {
                     id: 'impossible-shapes',
                     name: 'Impossible Shapes',
-                    kind: 'Fork & 4-to-3 bars',
+                    kind: 'Fork, bars & elephant',
                     category: 'Impossible Geometry',
-                    tagline: 'Two flat 2D line drawings whose ends contradict each other.',
+                    tagline: 'Flat 2D drawings whose parts locally make sense but globally contradict each other.',
                     proofOnLabel: 'Restore Full Drawing',
                     proofOffLabel: 'Expose Contradictions',
                     badgeProof: 'PROOF: Locally valid, globally impossible',
-                    badgeIllusion: 'Count the ends on both sides',
-                    science: 'Your visual cortex reconstructs 3D form from local edge junctions. On the impossible fork (blivet), two square beams on top share interior lines with three round rods below. On the impossible bars, four red ends on the left merge into just three beam ends on the right by sharing the middle edges.',
+                    badgeIllusion: 'Count the ends or legs carefully',
+                    science: 'Your visual cortex reconstructs 3D form from local edge junctions. On the impossible fork (blivet), two square beams share lines with three round rods. On the bars, four red ends merge into three. On the Shepard elephant, the feet are shifted sideways so four legs share five spaces.',
                     defaults: { view: 'both', rotation: 0, zoom: 1, flip: false, autoSpin: false },
                     state: { view: 'both', rotation: 0, zoom: 1, flip: false, autoSpin: false },
                     controls: [
@@ -2167,7 +2299,8 @@
                             options: [
                                 { value: 'both', label: 'Both' },
                                 { value: 'fork', label: 'Fork' },
-                                { value: 'bars', label: 'Bars' }
+                                { value: 'bars', label: 'Bars' },
+                                { value: 'elephant', label: 'Elephant' }
                             ]
                         },
                         { key: 'rotation', type: 'range', label: 'Rotation', min: -180, max: 180, step: 5, fmt: v => v + '°' },
@@ -2406,22 +2539,75 @@
                         const fitScale = Math.min((w - pad * 2) / boxW, (h - pad * 2) / boxH) * s.zoom;
                         const totalRot = (s.rotation * Math.PI) / 180 + impSpinAngle;
 
-                        ctx.save();
-                        ctx.translate(w / 2, h / 2);
-                        if (s.flip) {
-                            ctx.scale(-1, 1);
-                        }
-                        if (totalRot !== 0) {
-                            ctx.rotate(totalRot);
-                        }
-                        ctx.scale(fitScale, fitScale);
-                        ctx.translate(-boxCx, -boxCy);
-                        ctx.lineJoin = 'round';
-                        ctx.lineCap = 'round';
+                        if (s.view === 'elephant') {
+                            ctx.save();
+                            ctx.translate(w / 2, h / 2);
+                            if (s.flip) ctx.scale(-1, 1);
+                            if (totalRot !== 0) ctx.rotate(totalRot);
 
-                        if (showFork) drawFork();
-                        if (showBars) drawBars(barsOx, barsOy);
-                        ctx.restore();
+                            if (elephantImg.complete && elephantImg.naturalWidth > 0) {
+                                const iw = elephantImg.naturalWidth;
+                                const ih = elephantImg.naturalHeight;
+                                const eScale = Math.min((w - pad * 2) / iw, (h - pad * 2) / ih) * s.zoom;
+                                const dw = iw * eScale;
+                                const dh = ih * eScale;
+                                ctx.drawImage(elephantImg, -dw / 2, -dh / 2, dw, dh);
+
+                                if (pb > 0.03) {
+                                    ctx.save();
+                                    ctx.globalAlpha = pb;
+                                    // Highlight the 4 feet vs 5 gaps at bottom
+                                    const footY = dh * 0.44;
+                                    const spots = [
+                                        { x: -dw * 0.30, label: '1' },
+                                        { x: -dw * 0.11, label: '2' },
+                                        { x: dw * 0.06, label: '3' },
+                                        { x: dw * 0.22, label: '4' },
+                                        { x: dw * 0.33, label: '5' }
+                                    ];
+                                    ctx.strokeStyle = '#c43728';
+                                    ctx.fillStyle = '#c43728';
+                                    ctx.lineWidth = 2.5;
+                                    ctx.font = '700 13px "DM Mono", monospace';
+                                    ctx.textAlign = 'center';
+                                    ctx.textBaseline = 'middle';
+                                    spots.forEach(pt => {
+                                        ctx.beginPath();
+                                        ctx.arc(pt.x, footY, 12, 0, Math.PI * 2);
+                                        ctx.fillStyle = 'rgba(255, 253, 248, 0.92)';
+                                        ctx.fill();
+                                        ctx.stroke();
+                                        ctx.fillStyle = '#c43728';
+                                        ctx.fillText(pt.label, pt.x, footY + 0.5);
+                                    });
+                                    ctx.restore();
+                                }
+                            } else {
+                                ctx.fillStyle = '#666055';
+                                ctx.font = '500 13px "DM Mono", monospace';
+                                ctx.textAlign = 'center';
+                                ctx.textBaseline = 'middle';
+                                ctx.fillText('Loading elephant-legs.jpg…', 0, 0);
+                            }
+                            ctx.restore();
+                        } else {
+                            ctx.save();
+                            ctx.translate(w / 2, h / 2);
+                            if (s.flip) {
+                                ctx.scale(-1, 1);
+                            }
+                            if (totalRot !== 0) {
+                                ctx.rotate(totalRot);
+                            }
+                            ctx.scale(fitScale, fitScale);
+                            ctx.translate(-boxCx, -boxCy);
+                            ctx.lineJoin = 'round';
+                            ctx.lineCap = 'round';
+
+                            if (showFork) drawFork();
+                            if (showBars) drawBars(barsOx, barsOy);
+                            ctx.restore();
+                        }
 
                         // Upright proof caption pill at bottom
                         if (pb > 0.08) {
@@ -2431,7 +2617,9 @@
                                 ? 'Top: 2 square beams  ·  Bottom: 3 round rods (shared dashed lines)'
                                 : s.view === 'bars'
                                     ? 'Left: 4 red ends  ·  Right: 3 beam ends (middle two merge into one)'
-                                    : 'Fork: 2 beams vs 3 rods  ·  Bars: 4 left ends vs 3 right ends';
+                                    : s.view === 'elephant'
+                                        ? 'Only 4 actual legs (the front-most foot is part of the blank gap trick)'
+                                        : 'Fork: 2 beams vs 3 rods  ·  Bars: 4 left ends vs 3 right ends';
                             ctx.font = '500 11.5px "DM Mono", monospace';
                             const pillW = Math.min(w - 28, ctx.measureText(msg).width + 28);
                             const pillH = 30;
@@ -2606,6 +2794,710 @@
                         ctx.textBaseline = 'middle';
                         ctx.fillText(msg, w / 2, py + pillH / 2);
                         ctx.restore();
+                    }
+                },
+                {
+                    id: 'penrose-triangle',
+                    name: 'Penrose & Rings',
+                    kind: 'Impossible 3D loops',
+                    category: 'Impossible Geometry',
+                    tagline: 'Every corner or twist looks locally solid—yet the whole loop can never exist in 3D space.',
+                    proofOnLabel: 'Restore Solid Loop',
+                    proofOffLabel: 'Expose 2D Trick',
+                    badgeProof: 'PROOF: Locally valid, globally impossible',
+                    badgeIllusion: 'Trace one surface all the way around',
+                    science: 'In the Penrose Triangle and Square, each corner is a valid 90° isometric joint, yet tracing any face jumps across impossible depth planes. In the Impossible Ring, look at the surface of the ring: is it the front or the back surface? The continuous ribbon swaps inside for outside as you trace it, causing constant perceptual flipping.',
+                    defaults: { shape: 'triangle', rotation: 0, zoom: 1, autoSpin: false, palette: 'classic' },
+                    state: { shape: 'triangle', rotation: 0, zoom: 1, autoSpin: false, palette: 'classic' },
+                    controls: [
+                        {
+                            key: 'shape', type: 'seg', label: 'Impossible loop',
+                            options: [
+                                { value: 'triangle', label: 'Triangle' },
+                                { value: 'ring', label: 'Ring' },
+                                { value: 'square', label: 'Square' }
+                            ]
+                        },
+                        {
+                            key: 'palette', type: 'seg', label: 'Shading',
+                            options: [
+                                { value: 'classic', label: 'Classic' },
+                                { value: 'ink', label: 'Ink' },
+                                { value: 'warm', label: 'Warm' }
+                            ]
+                        },
+                        { key: 'rotation', type: 'range', label: 'Rotation', min: -180, max: 180, step: 5, fmt: v => v + '°' },
+                        { key: 'zoom', type: 'range', label: 'Scale', min: 0.6, max: 1.35, step: 0.05, fmt: v => Math.round(v * 100) + '%' },
+                        { key: 'autoSpin', type: 'toggle', label: 'Slow rotation' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        ctx.fillStyle = '#f6f1e7';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const palettes = {
+                            classic: ['#f3eee4', '#a39c90', '#2b2824', '#6e685f'],
+                            ink: ['#fffdf8', '#8a8378', '#161513', '#47433c'],
+                            warm: ['#f4d5b2', '#d47c5f', '#2f241f', '#8a4a3a']
+                        };
+                        const cols = palettes[s.palette] || palettes.classic;
+                        const rot = (s.rotation * Math.PI) / 180 + (s.autoSpin ? t * 0.35 : 0);
+                        const minDim = Math.min(w, h);
+
+                        if (s.shape === 'triangle') {
+                            // Exact canonical 6-vertex Penrose triangle L-bar (outer radius ≈ 5.03)
+                            // Fits cleanly inside canvas (~66% of minDim) at 100% zoom with zero clipping.
+                            const s60 = Math.sqrt(3) / 2;
+                            const n0 = [0, 1];
+                            const n1 = [-s60, -0.5];
+                            const n2 = [s60, -0.5];
+                            const hit = (nA, kA, nB, kB) => {
+                                const det = nA[0] * nB[1] - nA[1] * nB[0];
+                                return [(kA * nB[1] - kB * nA[1]) / det, (nA[0] * kB - nB[0] * kA) / det];
+                            };
+                            const barPoly = [
+                                hit(n0, 1, n1, 1), // inner bottom-left (hole corner)
+                                hit(n0, 1, n2, 2), // inner bottom-right turn
+                                hit(n2, 2, n1, 3), // top bevel left
+                                hit(n2, 3, n1, 2), // top bevel right
+                                hit(n2, 3, n0, 2), // outer bottom-right corner
+                                hit(n0, 2, n1, 1)  // outer bottom-left step
+                            ];
+                            const faceCols = [cols[0], cols[2], cols[1]];
+
+                            const unit = minDim * 0.062 * s.zoom;
+                            const explode = pb * 1.15;
+
+                            ctx.save();
+                            ctx.translate(w / 2, h / 2);
+                            ctx.rotate(rot);
+                            ctx.scale(unit, unit);
+                            ctx.lineJoin = 'round';
+                            ctx.lineCap = 'round';
+
+                            for (let i = 0; i < 3; i++) {
+                                ctx.save();
+                                ctx.rotate((i * Math.PI * 2) / 3);
+                                if (explode > 0.01) {
+                                    ctx.translate(explode * 0.55, explode * 0.95);
+                                }
+                                ctx.beginPath();
+                                barPoly.forEach(([px, py], idx) => {
+                                    if (idx === 0) ctx.moveTo(px, py);
+                                    else ctx.lineTo(px, py);
+                                });
+                                ctx.closePath();
+                                ctx.fillStyle = faceCols[i];
+                                ctx.fill();
+                                ctx.strokeStyle = pb > 0.2 ? '#c43728' : '#161513';
+                                ctx.lineWidth = (pb > 0.2 ? 3.2 : 2.6) / unit;
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+                            ctx.restore();
+                        } else if (s.shape === 'square') {
+                            // Exact 4-fold symmetric Penrose Square (beveled 4-bar impossible loop)
+                            // Four identical non-overlapping L-bars with 45° corner bevels.
+                            const barPoly = [
+                                [-1, 1],   // inner bottom-left (hole corner)
+                                [2, 1],    // inner bottom-right turn
+                                [2, -3],   // top-right bevel start
+                                [3, -2],   // top-right bevel end (45° miter)
+                                [3, 2],    // outer bottom-right corner
+                                [-1, 2]    // bottom-left step
+                            ];
+                            const faceCols = [cols[0], cols[2], cols[1], cols[3]];
+                            const unit = minDim * 0.088 * s.zoom;
+                            const explode = pb * 0.72;
+
+                            ctx.save();
+                            ctx.translate(w / 2, h / 2);
+                            ctx.rotate(rot);
+                            ctx.scale(unit, unit);
+                            ctx.lineJoin = 'round';
+                            ctx.lineCap = 'round';
+
+                            for (let i = 0; i < 4; i++) {
+                                ctx.save();
+                                ctx.rotate((i * Math.PI) / 2);
+                                if (explode > 0.01) {
+                                    ctx.translate(explode * 0.65, explode * 0.65);
+                                }
+                                ctx.beginPath();
+                                barPoly.forEach(([px, py], idx) => {
+                                    if (idx === 0) ctx.moveTo(px, py);
+                                    else ctx.lineTo(px, py);
+                                });
+                                ctx.closePath();
+                                ctx.fillStyle = faceCols[i];
+                                ctx.fill();
+                                ctx.strokeStyle = pb > 0.2 ? '#c43728' : '#161513';
+                                ctx.lineWidth = (pb > 0.2 ? 3.2 : 2.6) / unit;
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+                            ctx.restore();
+                        } else {
+                            // Solid 3D Möbius / Impossible Ring (all 4 faces, backface-culled & Z-sorted)
+                            // A thick rectangular-section band with a smooth 180° half-twist so its
+                            // outer/front surface seamlessly becomes its inner/back surface in one lap.
+                            const R = minDim * 0.275 * s.zoom;
+                            const halfW = R * 0.26;
+                            const halfT = halfW * 0.32;
+                            const segs = 128;
+
+                            ctx.save();
+                            ctx.translate(w / 2, h / 2);
+                            ctx.rotate(rot);
+                            ctx.lineJoin = 'round';
+                            ctx.lineCap = 'round';
+
+                            const parseHex = hex => {
+                                const hexStr = hex.replace('#', '');
+                                return [
+                                    parseInt(hexStr.slice(0, 2), 16),
+                                    parseInt(hexStr.slice(2, 4), 16),
+                                    parseInt(hexStr.slice(4, 6), 16)
+                                ];
+                            };
+                            const cLight = parseHex(cols[0]);
+                            const cMid = parseHex(cols[1]);
+                            const cDark = parseHex(cols[2]);
+                            const mixCol = (a, b, k) =>
+                                `rgb(${Math.round(lerp(a[0], b[0], k))},${Math.round(lerp(a[1], b[1], k))},${Math.round(lerp(a[2], b[2], k))})`;
+
+                            const tiltAngle = 0.72;
+                            const cosT = Math.cos(tiltAngle);
+                            const sinT = Math.sin(tiltAngle);
+                            const spinPhase = s.autoSpin ? t * 0.45 : 0;
+
+                            // 3D point on twisted rectangular cross-section (right-handed: +X right, +Y up, +Z camera)
+                            const pt3D = (theta, wOff, tOff) => {
+                                const a = theta + spinPhase;
+                                const ca = Math.cos(a), sa = Math.sin(a);
+                                const twist = theta * 0.5;
+                                const ct = Math.cos(twist), st = Math.sin(twist);
+                                const radial = R + wOff * ct - tOff * st;
+                                const x = ca * radial;
+                                const y = wOff * st + tOff * ct;
+                                const z = sa * radial;
+                                // Tilt around X so camera looks down at the ring
+                                return [
+                                    x,
+                                    y * cosT - z * sinT,
+                                    y * sinT + z * cosT
+                                ];
+                            };
+
+                            const corners = [
+                                [halfW, halfT],
+                                [-halfW, halfT],
+                                [-halfW, -halfT],
+                                [halfW, -halfT]
+                            ];
+                            // Directional light in camera space (+X right, +Y up, +Z toward viewer)
+                            const lLen = Math.hypot(-0.35, 0.72, 0.6);
+                            const lx = -0.35 / lLen, ly = 0.72 / lLen, lz = 0.6 / lLen;
+
+                            const quads = [];
+                            for (let i = 0; i < segs; i++) {
+                                const a0 = (i / segs) * Math.PI * 2;
+                                const a1 = ((i + 1) / segs) * Math.PI * 2;
+                                for (let f = 0; f < 4; f++) {
+                                    const cA = corners[f];
+                                    const cB = corners[(f + 1) % 4];
+                                    const p00 = pt3D(a0, cA[0], cA[1]);
+                                    const p10 = pt3D(a1, cA[0], cA[1]);
+                                    const p11 = pt3D(a1, cB[0], cB[1]);
+                                    const p01 = pt3D(a0, cB[0], cB[1]);
+
+                                    // Outward normal: (p01 - p00) x (p10 - p00)
+                                    const bx = p01[0] - p00[0], by = p01[1] - p00[1], bz = p01[2] - p00[2];
+                                    const ax = p10[0] - p00[0], ay = p10[1] - p00[1], az = p10[2] - p00[2];
+                                    let nx = by * az - bz * ay;
+                                    let ny = bz * ax - bx * az;
+                                    let nz = bx * ay - by * ax;
+                                    const nLen = Math.hypot(nx, ny, nz) || 1;
+                                    nx /= nLen; ny /= nLen; nz /= nLen;
+                                    if (nz <= 0.001) continue; // backface cull
+
+                                    const depth = (p00[2] + p10[2] + p11[2] + p01[2]) * 0.25;
+                                    const ndl = clamp(nx * lx + ny * ly + nz * lz, -1, 1);
+                                    const shade = clamp(0.18 + 0.82 * (ndl * 0.5 + 0.5), 0, 1);
+                                    const isBroad = (f === 0 || f === 2);
+
+                                    let fill;
+                                    if (pb > 0.08 && isBroad) {
+                                        // Proof mode: color lap 1 (face 0) red and lap 2 (face 2) blue
+                                        const rBase = f === 0 ? [196, 55, 40] : [52, 118, 152];
+                                        const k = 0.55 + 0.45 * shade;
+                                        fill = `rgba(${Math.round(rBase[0] * k)},${Math.round(rBase[1] * k)},${Math.round(rBase[2] * k)},${lerp(0.92, 0.98, pb)})`;
+                                    } else if (isBroad) {
+                                        fill = shade > 0.5
+                                            ? mixCol(cMid, cLight, (shade - 0.5) * 2)
+                                            : mixCol(cDark, cMid, shade * 2);
+                                    } else {
+                                        fill = mixCol(cDark, cMid, shade * 0.72);
+                                    }
+
+                                    quads.push({
+                                        depth,
+                                        pts: [
+                                            [p00[0], -p00[1]],
+                                            [p10[0], -p10[1]],
+                                            [p11[0], -p11[1]],
+                                            [p01[0], -p01[1]]
+                                        ],
+                                        fill
+                                    });
+                                }
+                            }
+
+                            quads.sort((a, b) => a.depth - b.depth);
+
+                            ctx.strokeStyle = '#161513';
+                            ctx.lineWidth = 2.0;
+                            for (const q of quads) {
+                                const [q0, q1, q2, q3] = q.pts;
+                                ctx.beginPath();
+                                ctx.moveTo(q0[0], q0[1]);
+                                ctx.lineTo(q1[0], q1[1]);
+                                ctx.lineTo(q2[0], q2[1]);
+                                ctx.lineTo(q3[0], q3[1]);
+                                ctx.closePath();
+                                ctx.fillStyle = q.fill;
+                                ctx.fill();
+                                // Subtle same-color seam fill prevents hairline cracks between adjacent quads
+                                ctx.strokeStyle = q.fill;
+                                ctx.lineWidth = 0.8;
+                                ctx.stroke();
+
+                                // Crisp ink along only the two longitudinal boundary ridges (never cross-slices)
+                                ctx.strokeStyle = '#161513';
+                                ctx.lineWidth = 2.1;
+                                ctx.beginPath();
+                                ctx.moveTo(q0[0], q0[1]);
+                                ctx.lineTo(q1[0], q1[1]);
+                                ctx.moveTo(q3[0], q3[1]);
+                                ctx.lineTo(q2[0], q2[1]);
+                                ctx.stroke();
+                            }
+
+                            // Proof mode: dashed seam marker where lap 1 (red) seamlessly meets lap 2 (blue)
+                            if (pb > 0.05) {
+                                ctx.save();
+                                ctx.globalAlpha = pb;
+                                ctx.strokeStyle = '#161513';
+                                ctx.lineWidth = 3;
+                                ctx.setLineDash([6, 5]);
+                                const sA = pt3D(0, -halfW, halfT);
+                                const sB = pt3D(0, halfW, halfT);
+                                ctx.beginPath();
+                                ctx.moveTo(sA[0], -sA[1]);
+                                ctx.lineTo(sB[0], -sB[1]);
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+
+                            ctx.restore();
+                        }
+
+                        if (pb > 0.08) {
+                            ctx.save();
+                            ctx.globalAlpha = pb;
+                            const msg = s.shape === 'ring'
+                                ? 'Red & blue are the SAME continuous surface — front becomes back after 1 lap'
+                                : s.shape === 'square'
+                                    ? 'Four flat 2D L-bars locked together — impossible to join in 3D space'
+                                    : 'Three flat 2D L-bars locked together — impossible to join in 3D space';
+                            ctx.font = '500 11.5px "DM Mono", monospace';
+                            const pillW = Math.min(w - 28, ctx.measureText(msg).width + 26);
+                            const pillH = 28;
+                            const px = (w - pillW) / 2;
+                            const py = h - pillH - 18;
+                            ctx.fillStyle = 'rgba(22, 21, 19, 0.9)';
+                            ctx.beginPath();
+                            ctx.roundRect(px, py, pillW, pillH, 999);
+                            ctx.fill();
+                            ctx.fillStyle = '#f6f1e7';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(msg, w / 2, py + pillH / 2);
+                            ctx.restore();
+                        }
+                    }
+                },
+                {
+                    id: 'motion-induced-blindness',
+                    name: 'Motion Blindness',
+                    kind: 'Disappearing yellow dots',
+                    category: 'Motion & Attention',
+                    tagline: 'Stare hard at the green dot in the center — the static yellow dots will start to vanish.',
+                    proofOnLabel: 'Restore Rotating Grid',
+                    proofOffLabel: 'Stop Grid (Prove Static)',
+                    badgeProof: 'PROOF: All 3 yellow dots never moved or faded',
+                    badgeIllusion: 'Fixate on the green dot in the center',
+                    science: 'In Motion-Induced Blindness (MIB), a moving background mask (blue crosses) competes with bright, stationary targets (yellow dots) in your peripheral vision. Because the moving pattern grabs visual cortex resources, your brain temporarily suppresses the unchanging yellow dots from conscious awareness—even though they stay 100% lit the entire time.',
+                    defaults: { speed: 1.0, dotSize: 8, radius: 0.28, blink: true },
+                    state: { speed: 1.0, dotSize: 8, radius: 0.28, blink: true },
+                    controls: [
+                        { key: 'speed', type: 'range', label: 'Grid speed', min: 0.2, max: 2.5, step: 0.1, fmt: v => v.toFixed(1) + '×' },
+                        { key: 'dotSize', type: 'range', label: 'Yellow dot size', min: 4, max: 14, step: 1, fmt: v => v + 'px' },
+                        { key: 'radius', type: 'range', label: 'Dot distance', min: 0.16, max: 0.38, step: 0.01, fmt: v => Math.round(v * 100) + '%' },
+                        { key: 'blink', type: 'toggle', label: 'Pulse center green dot' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        ctx.fillStyle = '#07090d';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const cx = w / 2;
+                        const cy = h / 2;
+                        const minDim = Math.min(w, h);
+                        const gridAlpha = lerp(0.95, 0.08, pb);
+                        const angle = t * s.speed * 0.78 * (1 - pb * 0.99);
+
+                        // Rotating grid of blue crosses
+                        ctx.save();
+                        ctx.translate(cx, cy);
+                        ctx.rotate(angle);
+                        ctx.strokeStyle = `rgba(38, 128, 255, ${gridAlpha})`;
+                        ctx.lineWidth = 2.6;
+                        ctx.lineCap = 'round';
+                        const spacing = Math.max(38, minDim * 0.088);
+                        const arm = spacing * 0.24;
+                        const gridCount = 6;
+                        ctx.beginPath();
+                        for (let gx = -gridCount; gx <= gridCount; gx++) {
+                            for (let gy = -gridCount; gy <= gridCount; gy++) {
+                                const px = gx * spacing;
+                                const py = gy * spacing;
+                                if (px * px + py * py > (minDim * 0.49) ** 2) continue;
+                                ctx.moveTo(px - arm, py);
+                                ctx.lineTo(px + arm, py);
+                                ctx.moveTo(px, py - arm);
+                                ctx.lineTo(px, py + arm);
+                            }
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+
+                        // 3 static bright yellow dots in equilateral triangle
+                        const dist = minDim * s.radius;
+                        for (let i = 0; i < 3; i++) {
+                            const a = -Math.PI / 2 + (i * Math.PI * 2) / 3;
+                            const dx = cx + Math.cos(a) * dist;
+                            const dy = cy + Math.sin(a) * dist;
+
+                            ctx.save();
+                            ctx.fillStyle = '#ffe600';
+                            ctx.shadowColor = '#ffe600';
+                            ctx.shadowBlur = 10;
+                            ctx.beginPath();
+                            ctx.arc(dx, dy, s.dotSize, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.restore();
+                        }
+
+                        // Central green fixation dot (optionally pulsing)
+                        const pulseOn = !s.blink || Math.sin(t * 9.5) > -0.15;
+                        ctx.save();
+                        ctx.fillStyle = pulseOn ? '#22ff66' : 'rgba(34, 255, 102, 0.25)';
+                        if (pulseOn) {
+                            ctx.shadowColor = '#22ff66';
+                            ctx.shadowBlur = 12;
+                        }
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+
+                        if (pb > 0.08) {
+                            ctx.save();
+                            ctx.globalAlpha = pb;
+                            const msg = 'All 3 yellow dots stayed at 100% brightness the whole time';
+                            ctx.font = '500 11.5px "DM Mono", monospace';
+                            const pillW = Math.min(w - 28, ctx.measureText(msg).width + 26);
+                            const pillH = 28;
+                            const px = (w - pillW) / 2;
+                            const py = h - pillH - 18;
+                            ctx.fillStyle = 'rgba(255, 253, 248, 0.14)';
+                            ctx.beginPath();
+                            ctx.roundRect(px, py, pillW, pillH, 999);
+                            ctx.fill();
+                            ctx.fillStyle = '#f6f1e7';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(msg, w / 2, py + pillH / 2);
+                            ctx.restore();
+                        }
+                    }
+                },
+                {
+                    id: 'shaky-illusion',
+                    name: 'Shaky Illusion',
+                    kind: 'Hidden image in stripes',
+                    category: 'Frequency Masking',
+                    tagline: 'Shake your head side-to-side, squint, or step back — a hidden image pops out of the stripes.',
+                    proofOnLabel: 'Restore Vertical Stripes',
+                    proofOffLabel: 'Remove Stripes (Reveal)',
+                    badgeProof: 'PROOF: Low-contrast image hidden inside the stripe luminance',
+                    badgeIllusion: 'Shake your head side-to-side or squint to reveal',
+                    science: 'High-contrast vertical stripes dominate your visual cortex’s edge-detection channels, masking the faint low-frequency image blended underneath. When you shake your head horizontally, squint, or step back, motion blur and optical low-pass filtering average the black and white bars into uniform gray—letting the hidden image emerge clearly.',
+                    defaults: { subject: 'cat', stripeWidth: 8, maskOpacity: 0.80, autoShake: false },
+                    state: { subject: 'cat', stripeWidth: 8, maskOpacity: 0.80, autoShake: false },
+                    controls: [
+                        {
+                            key: 'subject', type: 'seg', label: 'Hidden image',
+                            options: [
+                                { value: 'cat', label: 'Cat' },
+                                { value: 'skull', label: 'Skull' },
+                                { value: 'eye', label: 'Eye' }
+                            ]
+                        },
+                        { key: 'stripeWidth', type: 'range', label: 'Stripe width', min: 5, max: 16, step: 1, fmt: v => v + 'px' },
+                        { key: 'maskOpacity', type: 'range', label: 'Stripe mask', min: 0.55, max: 0.92, step: 0.01, fmt: v => Math.round(v * 100) + '%' },
+                        { key: 'autoShake', type: 'toggle', label: 'Auto-shake screen' }
+                    ],
+                    draw(ctx, w, h, t, pb, s) {
+                        const shakeX = s.autoShake ? Math.sin(t * 42) * s.stripeWidth * 1.35 : 0;
+
+                        // Neutral mid-gray base so the hidden image sits cleanly in the luminance mean
+                        ctx.fillStyle = '#808080';
+                        ctx.fillRect(0, 0, w, h);
+
+                        const minDim = Math.min(w, h);
+                        const cx = w / 2 + shakeX;
+                        const cy = h / 2;
+                        const R = minDim * 0.36;
+
+                        // Draw the soft, low-frequency hidden subject
+                        ctx.save();
+                        ctx.translate(cx, cy);
+                        if ('filter' in ctx) {
+                            ctx.filter = `blur(${Math.max(2, Math.round(minDim * 0.008))}px)`;
+                        }
+
+                        if (s.subject === 'cat') {
+                            // Soft silhouette + facial features of a cat (classic shake-your-head illusion)
+                            // Bright fur background halo
+                            const bgGrad = ctx.createRadialGradient(0, 0, R * 0.1, 0, 0, R * 1.15);
+                            bgGrad.addColorStop(0, '#c8c4be');
+                            bgGrad.addColorStop(0.75, '#9e9a94');
+                            bgGrad.addColorStop(1, '#7a7a7a');
+                            ctx.fillStyle = bgGrad;
+                            ctx.beginPath();
+                            ctx.arc(0, 0, R * 1.15, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            // Pointed cat ears
+                            ctx.fillStyle = '#242220';
+                            for (const dir of [-1, 1]) {
+                                ctx.beginPath();
+                                ctx.moveTo(dir * R * 0.22, -R * 0.58);
+                                ctx.lineTo(dir * R * 0.78, -R * 0.95);
+                                ctx.lineTo(dir * R * 0.74, -R * 0.18);
+                                ctx.closePath();
+                                ctx.fill();
+
+                                // Soft warm inner ear
+                                ctx.fillStyle = '#d4b8a8';
+                                ctx.beginPath();
+                                ctx.moveTo(dir * R * 0.34, -R * 0.55);
+                                ctx.lineTo(dir * R * 0.67, -R * 0.78);
+                                ctx.lineTo(dir * R * 0.64, -R * 0.28);
+                                ctx.closePath();
+                                ctx.fill();
+                                ctx.fillStyle = '#242220';
+                            }
+
+                            // Round cat head
+                            const headGrad = ctx.createRadialGradient(0, -R * 0.06, R * 0.1, 0, 0, R * 0.85);
+                            headGrad.addColorStop(0, '#dedad2');
+                            headGrad.addColorStop(0.68, '#b5afa6');
+                            headGrad.addColorStop(1, '#2a2826');
+                            ctx.fillStyle = headGrad;
+                            ctx.beginPath();
+                            ctx.ellipse(0, R * 0.04, R * 0.82, R * 0.72, 0, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            // Dark forehead tabby stripes
+                            ctx.fillStyle = '#242220';
+                            for (const dx of [-0.14, 0, 0.14]) {
+                                ctx.beginPath();
+                                ctx.ellipse(dx * R, -R * 0.44, R * 0.045, R * 0.14, dx * 0.4, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+
+                            // Large almond eyes
+                            for (const dir of [-1, 1]) {
+                                ctx.fillStyle = '#141312';
+                                ctx.beginPath();
+                                ctx.ellipse(dir * R * 0.30, -R * 0.04, R * 0.15, R * 0.125, dir * 0.14, 0, Math.PI * 2);
+                                ctx.fill();
+                                // Bright eye catchlight
+                                ctx.fillStyle = '#f5f5f5';
+                                ctx.beginPath();
+                                ctx.arc(dir * R * 0.26, -R * 0.08, R * 0.042, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+
+                            // Nose
+                            ctx.fillStyle = '#1b1817';
+                            ctx.beginPath();
+                            ctx.moveTo(0, R * 0.24);
+                            ctx.lineTo(-R * 0.10, R * 0.13);
+                            ctx.lineTo(R * 0.10, R * 0.13);
+                            ctx.closePath();
+                            ctx.fill();
+
+                            // Mouth & chin
+                            ctx.strokeStyle = '#1b1817';
+                            ctx.lineWidth = R * 0.045;
+                            ctx.lineCap = 'round';
+                            ctx.beginPath();
+                            ctx.moveTo(0, R * 0.23);
+                            ctx.quadraticCurveTo(-R * 0.10, R * 0.38, -R * 0.22, R * 0.32);
+                            ctx.moveTo(0, R * 0.23);
+                            ctx.quadraticCurveTo(R * 0.10, R * 0.38, R * 0.22, R * 0.32);
+                            ctx.stroke();
+                        } else if (s.subject === 'skull') {
+                            // Dark backdrop so the bright cranium pops
+                            const bg = ctx.createRadialGradient(0, 0, R * 0.15, 0, 0, R * 1.15);
+                            bg.addColorStop(0, '#303030');
+                            bg.addColorStop(1, '#585858');
+                            ctx.fillStyle = bg;
+                            ctx.beginPath();
+                            ctx.arc(0, 0, R * 1.15, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            // Cranium & jaw
+                            ctx.fillStyle = '#e8e4dc';
+                            ctx.beginPath();
+                            ctx.ellipse(0, -R * 0.14, R * 0.72, R * 0.64, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.beginPath();
+                            ctx.roundRect(-R * 0.44, R * 0.18, R * 0.88, R * 0.56, R * 0.18);
+                            ctx.fill();
+
+                            // Eye sockets
+                            ctx.fillStyle = '#141414';
+                            for (const dir of [-1, 1]) {
+                                ctx.beginPath();
+                                ctx.ellipse(dir * R * 0.28, -R * 0.05, R * 0.19, R * 0.17, dir * -0.1, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+
+                            // Nasal cavity
+                            ctx.beginPath();
+                            ctx.moveTo(0, R * 0.08);
+                            ctx.lineTo(-R * 0.10, R * 0.28);
+                            ctx.lineTo(R * 0.10, R * 0.28);
+                            ctx.closePath();
+                            ctx.fill();
+
+                            // Teeth gaps
+                            ctx.strokeStyle = '#1a1a1a';
+                            ctx.lineWidth = R * 0.045;
+                            for (let k = -2; k <= 2; k++) {
+                                ctx.beginPath();
+                                ctx.moveTo(k * R * 0.13, R * 0.46);
+                                ctx.lineTo(k * R * 0.13, R * 0.70);
+                                ctx.stroke();
+                            }
+                        } else {
+                            // Stylized all-seeing eye
+                            ctx.fillStyle = '#282828';
+                            ctx.beginPath();
+                            ctx.arc(0, 0, R * 1.12, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            // Sclera
+                            ctx.fillStyle = '#ece9e2';
+                            ctx.beginPath();
+                            ctx.moveTo(-R * 0.95, 0);
+                            ctx.quadraticCurveTo(0, -R * 0.68, R * 0.95, 0);
+                            ctx.quadraticCurveTo(0, R * 0.68, -R * 0.95, 0);
+                            ctx.closePath();
+                            ctx.fill();
+
+                            // Iris
+                            const irisGrad = ctx.createRadialGradient(0, 0, R * 0.08, 0, 0, R * 0.40);
+                            irisGrad.addColorStop(0, '#505860');
+                            irisGrad.addColorStop(0.7, '#7c8690');
+                            irisGrad.addColorStop(1, '#1d2024');
+                            ctx.fillStyle = irisGrad;
+                            ctx.beginPath();
+                            ctx.arc(0, 0, R * 0.40, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            // Pupil
+                            ctx.fillStyle = '#0c0c0c';
+                            ctx.beginPath();
+                            ctx.arc(0, 0, R * 0.20, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            // Catchlight
+                            ctx.fillStyle = '#ffffff';
+                            ctx.beginPath();
+                            ctx.arc(-R * 0.10, -R * 0.10, R * 0.075, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        ctx.restore();
+
+                        // High-contrast vertical stripe grating overlay (fades out in Proof Mode)
+                        const maskAlpha = s.maskOpacity * (1 - pb);
+                        if (maskAlpha > 0.005) {
+                            const period = s.stripeWidth;
+                            if (!this._patCanvas || this._patPeriod !== period) {
+                                this._patPeriod = period;
+                                const pc = document.createElement('canvas');
+                                pc.width = period;
+                                pc.height = 1;
+                                const pctx = pc.getContext('2d');
+                                const imgData = pctx.createImageData(period, 1);
+                                for (let x = 0; x < period; x++) {
+                                    // Smooth high-contrast cosine grating (matches classic shake illusion)
+                                    const c = Math.cos((x / period) * Math.PI * 2);
+                                    const v = c >= 0 ? 250 : 10;
+                                    const mix = Math.round(lerp(128 + c * 124, v, 0.45));
+                                    const idx = x * 4;
+                                    imgData.data[idx] = mix;
+                                    imgData.data[idx + 1] = mix;
+                                    imgData.data[idx + 2] = mix;
+                                    imgData.data[idx + 3] = 255;
+                                }
+                                pctx.putImageData(imgData, 0, 0);
+                                this._patCanvas = pc;
+                                this._pat = ctx.createPattern(pc, 'repeat');
+                            }
+
+                            ctx.save();
+                            ctx.globalAlpha = maskAlpha;
+                            ctx.translate(shakeX, 0);
+                            ctx.fillStyle = this._pat;
+                            ctx.fillRect(-Math.abs(shakeX) - period, 0, w + Math.abs(shakeX) * 2 + period * 2, h);
+                            ctx.restore();
+                        }
+
+                        if (pb > 0.08) {
+                            ctx.save();
+                            ctx.globalAlpha = pb;
+                            const labelMap = { cat: 'Cat', skull: 'Skull', eye: 'Eye' };
+                            const msg = `Stripes removed — the hidden ${labelMap[s.subject] || 'image'} was embedded in the luminance`;
+                            ctx.font = '500 11.5px "DM Mono", monospace';
+                            const pillW = Math.min(w - 28, ctx.measureText(msg).width + 26);
+                            const pillH = 28;
+                            const px = (w - pillW) / 2;
+                            const py = h - pillH - 18;
+                            ctx.fillStyle = 'rgba(22, 21, 19, 0.88)';
+                            ctx.beginPath();
+                            ctx.roundRect(px, py, pillW, pillH, 999);
+                            ctx.fill();
+                            ctx.fillStyle = '#f6f1e7';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(msg, w / 2, py + pillH / 2);
+                            ctx.restore();
+                        }
                     }
                 }
             ];
