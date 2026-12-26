@@ -1,4 +1,5 @@
 const DEFAULT_PROJECTS = [
+  { "title": "Rubik's Cube", "link": "demos/rubiks/rubiks-graph.html",                 "icon": "rubiks" },
   { "title": "The Odds",    "link": "demos/the-odds/index.html",                       "icon": "odds" },
   { "title": "Optical Illusions", "link": "demos/optical-illusions/index.html",        "icon": "illusions" },
   { "title": "Lo-Fi",       "link": "demos/lofi-beat-maker/index.html",                "icon": "lofi" },
@@ -25,6 +26,7 @@ const DEFAULT_PROJECTS = [
 ];
 
 const ICONS = {
+  rubiks: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="9.33" y1="4" x2="9.33" y2="20"/><line x1="14.67" y1="4" x2="14.67" y2="20"/><line x1="4" y1="9.33" x2="20" y2="9.33"/><line x1="4" y1="14.67" x2="20" y2="14.67"/></svg>`,
   odds: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="8.5" cy="15.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/></svg>`,
   illusions: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="21"/></svg>`,
   lofi: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="12" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><line x1="8.5" y1="14.2" x2="15.5" y2="14.2"/></svg>`,

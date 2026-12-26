@@ -1,5 +1,10 @@
 [
   {
+    "title": "Rubik's Cube",
+    "link": "demos/rubiks/rubiks-graph.html",
+    "icon": "rubiks"
+  },
+  {
     "title": "The Odds",
     "link": "demos/the-odds/index.html",
     "icon": "odds"

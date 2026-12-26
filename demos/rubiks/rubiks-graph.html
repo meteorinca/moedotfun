@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rubik’s Cube in Graph Theory</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2.5 27.5,9 16,15.5 4.5,9' fill='%23ffff50'/%3E%3Cpolygon points='4.5,9 16,15.5 16,29 4.5,22.5' fill='%23429fff'/%3E%3Cpolygon points='27.5,9 16,15.5 16,29 27.5,22.5' fill='%23ff503f'/%3E%3Cpolygon points='16,2.5 19.83,4.67 16,6.83 12.17,4.67' fill='%2340df92'/%3E%3Cpolygon points='12.17,9 16,11.17 12.17,13.33 8.33,11.17' fill='%23ff503f'/%3E%3Cpolygon points='19.83,9 23.67,11.17 19.83,13.33 16,11.17' fill='%23fff'/%3E%3Cpolygon points='4.5,13.5 8.33,15.67 8.33,20.17 4.5,18' fill='%23ffca38'/%3E%3Cpolygon points='12.17,13.33 16,15.5 16,20 12.17,17.83' fill='%23ffff50'/%3E%3Cpolygon points='8.33,20.17 12.17,22.33 12.17,26.83 8.33,24.67' fill='%2340df92'/%3E%3Cpolygon points='16,15.5 19.83,13.33 19.83,17.83 16,20' fill='%23fff'/%3E%3Cpolygon points='23.67,15.67 27.5,13.5 27.5,18 23.67,20.17' fill='%23429fff'/%3E%3Cpolygon points='19.83,22.33 23.67,20.17 23.67,24.67 19.83,26.83' fill='%23ffca38'/%3E%3Cg fill='none' stroke='%23142653' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpolygon points='16,2.5 27.5,9 27.5,22.5 16,29 4.5,22.5 4.5,9'/%3E%3Cpath d='M4.5,9 L16,15.5 L27.5,9 M16,15.5 L16,29'/%3E%3Cpath stroke-width='1' d='M8.33,6.83 L19.83,13.33 M12.17,4.67 L23.67,11.17 M23.67,6.83 L12.17,13.33 M19.83,4.67 L8.33,11.17 M4.5,13.5 L16,20 L27.5,13.5 M4.5,18 L16,24.5 L27.5,18 M8.33,11.17 L8.33,24.67 M12.17,13.33 L12.17,26.83 M19.83,13.33 L19.83,26.83 M23.67,11.17 L23.67,24.67'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#142653;font:15px Arial,sans-serif;background:#fff}
+main{display:flex;align-items:center;justify-content:center;gap:3vw;min-height:100svh;padding:12px}
+figure{margin:0;width:min(77vh,68vw,850px);position:relative}
+svg{width:100%;display:block}
+canvas{position:absolute;top:12%;left:0;width:55%;aspect-ratio:1;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+aside{width:284px;padding:22px;border:1px solid #dae1ec;border-radius:21px;box-shadow:0 10px 44px #1426530c}
+.aside-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
+.head-btns{display:flex;align-items:center;gap:6px}
+h2{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;margin:0}
+#info-btn,#mute-btn{width:26px;height:26px;padding:0;border-radius:50%;line-height:1;display:grid;place-items:center;color:#142653;border:1px solid #cfd9e8;background:#f8fbff}
+#info-btn{font:italic bold 14px Georgia,serif}
+#mute-btn svg{width:14px;height:14px;display:block}
+#mute-btn.muted{color:#8a9bb5}
+#info-btn:hover,#mute-btn:hover{background:#eef5ff;border-color:#5599fb}
+button{background:white;color:inherit;font:bold 15px Arial;border:1px solid #d7dfea;border-radius:10px;cursor:pointer;padding:11px 0}
+button:hover,button.active{background:#eef5ff;border-color:#5599fb}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.42;cursor:default;pointer-events:none}
+#faces,.actions,.dials{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#faces button{border-left:6px solid var(--c)}
+.actions{grid-template-columns:1fr 1fr}
+#solve{background:#152757;color:white;grid-column:span 2}
+.dials{margin:21px 0;text-align:center;font-size:13px}
+.knob{margin:0 auto 8px;width:54px;height:54px;border-radius:50%;background:conic-gradient(from 225deg,#ff8247 var(--v),#e2e8f0 0 270deg,transparent 0);touch-action:none;cursor:ns-resize;position:relative}
+.knob:before,.knob:after{content:'';position:absolute}
+.knob:before{inset:5px;border-radius:50%;background:linear-gradient(150deg,#fff,#e8eeff);box-shadow:0 2px 5px #13265240}
+.knob:after{background:#142653;width:4px;height:13px;top:8px;left:25px;transform-origin:2px 19px;transform:rotate(calc(var(--v) - 135deg));border-radius:3px}
+output{display:block;font-weight:bold;margin-top:4px}
+p,details{font-size:13px;color:#536382;line-height:1.5;margin:14px 0 0}
+summary{cursor:pointer;font-weight:bold}
+#path{font:14px/1.5 monospace;min-height:42px;margin-top:14px;overflow-wrap:anywhere}
+circle.dot{cursor:pointer}
+dialog#info-modal{border:1px solid #dae1ec;border-radius:18px;padding:0;max-width:460px;width:calc(100vw - 32px);color:#142653;box-shadow:0 18px 50px #14265326}
+dialog#info-modal::backdrop{background:#14265340;backdrop-filter:blur(2px)}
+.modal-body{padding:22px 24px 24px;position:relative}
+.modal-close{position:absolute;top:14px;right:14px;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid #dae1ec;background:#fff;color:#536382;font:bold 18px/1 Arial,sans-serif;display:grid;place-items:center}
+.modal-close:hover{background:#eef5ff;color:#142653;border-color:#5599fb}
+.modal-body h3{margin:0 32px 12px 0;font-size:16px;line-height:1.35;color:#142653}
+.modal-body p{margin:0 0 11px;font-size:13.5px;line-height:1.55;color:#334466}
+.modal-body p:last-child{margin-bottom:0}
+@media(max-width:880px),(orientation:portrait){
+main{flex-direction:column;justify-content:flex-start;padding:6px;gap:12px}
+figure{width:min(100%,740px)}
+aside{width:min(100%,540px);padding:16px}
+#faces{grid-template-columns:repeat(6,1fr);gap:5px}
+.dials{margin:15px 0}
+}
+</style>
+<main>
+<figure>
+<svg viewBox="0 0 1145 1412" xmlns="http://www.w3.org/2000/svg" aria-label="Cube position and sticker permutation graph">
+<g text-anchor="middle" fill="#142653">
+<text x="576" y="85" font-family="Arial,sans-serif" font-weight="900" font-size="65" letter-spacing="-2" textLength="900" lengthAdjust="spacingAndGlyphs">Rubik’s Cube in Graph Theory</text>
+<text x="576" y="166" font-family="Georgia,serif" font-size="40" textLength="980" lengthAdjust="spacingAndGlyphs" fill="#171933"><tspan fill="#41acf4">8! · 3⁷</tspan> · <tspan fill="#ff8247">12! · 2¹⁰</tspan>  =  43,252,003,274,489,856,000 positions</text>
+<text id="count" x="821" y="484" font-family="Arial,sans-serif" font-size="253" font-weight="900" letter-spacing="-12" fill="#ff8247">20</text>
+<text id="caption" x="821" y="547" font-family="Georgia,serif" font-size="45" fill="#171933">moves from solved</text>
+</g>
+<g id="rings" fill="none" stroke="#dbe9ef" stroke-width="1.8"></g>
+<g id="links" fill="none" stroke="#ff8247" stroke-width="4.5" stroke-linecap="round"></g>
+<g id="dots" stroke="#151f41" stroke-width="3.6"></g>
+</svg>
+<canvas aria-label="Drag to orbit the cube. Click a face to turn it."></canvas>
+</figure>
+<aside>
+<div class="aside-head">
+<h2>Face turns</h2>
+<div class="head-btns">
+<button id="mute-btn" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path class="sound-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="sound-off" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg></button>
+<button id="info-btn" type="button" aria-label="About the Rubik's Cube graph" title="About this graph">i</button>
+</div>
+</div>
+<div id="faces"></div>
+<div class="dials"></div>
+<div class="actions">
+<button id="solve">▶ Solve</button><button id="shuffle">Scramble</button><button id="undo">Undo</button>
+<button id="reset">Reset</button><button id="home">Superflip</button>
+</div>
+<div id="path" aria-live="polite"></div>
+<p>Drag the cube to look around. Tap a face or graph dot to turn its face. Drag a knob up or down to adjust it.</p>
+<details><summary>Controls &amp; notation</summary>
+<p>Each dot is one of 54 sticker crossings on nine circles. The six face centres stay fixed. Turning a face slides 12 stickers around one circle and rotates the 8 stickers around that face’s centre.</p>
+<p>F, B, U, D, L and R turn the front, back, upper, lower, left and right faces clockwise. Hold Shift for the reverse turn (′). Two quarter turns on the same face merge into a half turn (2). Space plays or pauses.</p>
+</details>
+</aside>
+</main>
+<dialog id="info-modal" aria-labelledby="info-title">
+<div class="modal-body">
+<button class="modal-close" type="button" aria-label="Close">×</button>
+<h3 id="info-title">A Rubik’s Cube is a graph, and no position is more than 20 moves from solved.</h3>
+<p>The nine layers of the cube flatten into nine circles, three families of three. Circles from different families cross twice, giving 3 · 9 · 2 = 54 crossings, one for each sticker. A face turn slides 12 stickers a quarter of the way around one circle and rotates the 8 stickers around that face’s centre.</p>
+<p>Take all 8! · 3⁷ · 12! · 2¹⁰ = 43,252,003,274,489,856,000 positions as vertices and the 18 face turns as edges. The diameter of that graph is 20 (Rokicki, Kociemba, Davidson and Dethridge, 2010), counting a half turn as one move.</p>
+<p>The starting position is the superflip: corners solved, all 12 edges flipped in place. Michael Reid proved in 1995 that it needs exactly 20 moves, so the counter is the true distance at every step. The superflip has order 2, which is why the same 20 moves, applied again, bring it back.</p>
+</div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const colors=['#fff','#ffff50','#429fff','#ff503f','#40df92','#ffca38'];
+const names='RUFLDB', scheme=[3,1,2,5,0,4]; // R=Red, U=Yellow, F=Blue, L=Orange, D=White, B=Green
+const pi=Math.PI, deg=pi/180, sign=f=>f<3?1:-1;
+const slots=[],pieces=[];
+function axis(f){let v=[0,0,0];v[f%3]=sign(f);return v}
+function rotate(v,k,t){
+ const w=v.slice(),i=(k+1)%3,j=(k+2)%3,c=Math.cos(t),s=Math.sin(t);
+ w[i]=c*v[i]-s*v[j];w[j]=s*v[i]+c*v[j];return w
+}
+for(let f=0;f<6;f++)for(let i=0;i<9;i++){
+ let p=axis(f);p[(f+1)%3]=i%3-1;p[(f+2)%3]=Math.floor(i/3)-1;
+ slots.push({f,p,n:axis(f)})
+}
+for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)pieces.push([x,y,z]);
+const key=v=>v.map(Math.round).join(',');
+const lookup=new Map(slots.map(({p,n},i)=>[key(p)+'/'+key(n),i]));
+const affected=(p,f)=>p[f%3]===sign(f);
+// Quarter-turn permutations: 0..5 = CW, 6..11 = CCW.
+const permQ=Array.from({length:12},(_,m)=>{
+ const f=m%6,ang=sign(f)*(m<6?-1:1)*pi/2;
+ return slots.map(({p,n},i)=>{
+  const r=v=>key(rotate(v,f%3,ang));
+  return affected(p,f)?lookup.get(r(p)+'/'+r(n)):i
+ })
+});
+// Move representation: {f: 0..5, q: 1 (CW), 2 (180°), 3 (CCW)}.
+const parseMoves=str=>str.trim().split(/\s+/).map(tok=>({
+ f:names.indexOf(tok[0]),
+ q:tok.endsWith('2')?2:tok.endsWith("'")||tok.endsWith('′')?3:1
+}));
+const label=({f,q})=>names[f]+(q===2?'2':q===3?'′':'');
+const inverse=({f,q})=>({f,q:(4-q)%4});
+// Michael Reid's optimal 20-move superflip sequence (HTM).
+const superflip=parseMoves("U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2");
+
+let frameId,state,historyMoves,undoStack=[],queue=[],anim=null,playing=false,hover=-1;
+let muted=false,audioCtx=null,swooshBuf=null,swooshLoading=false;
+const audioPool=Array.from({length:4},()=>{const a=new Audio('swoosh.mp3');a.preload='auto';a.volume=0.55;return a});
+let poolIdx=0;
+function loadSwoosh(){
+ if(swooshLoading||swooshBuf)return;
+ swooshLoading=true;
+ const Ctx=window.AudioContext||window.webkitAudioContext;
+ if(!Ctx)return;
+ if(!audioCtx)audioCtx=new Ctx();
+ fetch('swoosh.mp3').then(r=>r.arrayBuffer()).then(b=>audioCtx.decodeAudioData(b)).then(buf=>{swooshBuf=buf}).catch(()=>{});
+}
+function playSwoosh(move){
+ if(muted)return;
+ loadSwoosh();
+ const rate=Math.min(2.2,Math.max(0.75,(0.85+speed*0.25)*(move&&move.q===2?0.9:1)+(Math.random()-0.5)*0.06));
+ if(audioCtx&&swooshBuf){
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+  const src=audioCtx.createBufferSource();
+  const gain=audioCtx.createGain();
+  src.buffer=swooshBuf;src.playbackRate.value=rate;gain.gain.value=0.55;
+  src.connect(gain);gain.connect(audioCtx.destination);src.start(0);
+ }else{
+  const a=audioPool[poolIdx++%audioPool.length];
+  try{a.pause();a.currentTime=0;a.playbackRate=rate;a.play().catch(()=>{})}catch{}
+ }
+}
+function applyQuarter(f,dir){
+ const p=permQ[dir>0?f:f+6],next=[];
+ p.forEach((to,i)=>next[to]=state[i]);state=next;
+}
+function apply(move,recordUndo=true){
+ const {f,q}=move;
+ if(q===1)applyQuarter(f,1);
+ else if(q===3)applyQuarter(f,-1);
+ else{applyQuarter(f,1);applyQuarter(f,1)}
+ const last=historyMoves.at(-1);
+ if(last&&last.f===f){
+  const merged=(last.q+q)%4;
+  if(merged===0)historyMoves.pop();
+  else historyMoves[historyMoves.length-1]={f,q:merged};
+ }else historyMoves.push({f,q});
+ if(state.every((c,i)=>c===scheme[slots[i].f]))historyMoves=[];
+ if(recordUndo)undoStack.push({f,q});
+}
+function sync(){
+ const n=historyMoves.length;
+ $('count').textContent=n;$('count').setAttribute('font-size',n<100?253:440/String(n).length);
+ $('caption').textContent=n===0?'solved':n===1?'move from solved':'moves from solved';
+ $('path').textContent=n?(n>20?'… ':'')+historyMoves.slice(-20).map(label).join(' '):'Solved';
+ $('solve').textContent=playing?'Ⅱ Pause':n?'▶ Solve':'▶ Apply superflip';
+ $('undo').disabled=!(undoStack.length||(anim&&!anim.move.undo&&!anim.undone)||queue.some(m=>!m.undo));
+}
+function load(moves){
+ cancelAnimationFrame(frameId);anim=null;playing=false;queue=[];historyMoves=[];undoStack=[];
+ state=slots.map(s=>scheme[s.f]);moves.forEach(m=>apply(m,true));
+ sync();draw()
+}
+function request(f,q=1){playing=false;queue.push({f,q,undo:false});sync();pump()}
+function pump(){
+ if(anim)return;
+ if(playing&&!historyMoves.length)playing=false;
+ const move=playing?{...inverse(historyMoves.at(-1)),undo:false}:queue.shift();
+ sync();if(!move)return;
+ anim={move,t:0,last:performance.now(),undone:false};
+ playSwoosh(move);
+ sync();draw();frameId=requestAnimationFrame(frame)
+}
+function frame(now){
+ if(!anim)return;
+ const dur=anim.move.q===2?760:560;
+ anim.t=Math.min(1,anim.t+Math.max(0,now-anim.last)*speed/dur);anim.last=now;
+ if(anim.t>=1){const done=anim;apply(done.move,!done.move.undo&&!done.undone);anim=null;draw();pump()}
+ else{draw();frameId=requestAnimationFrame(frame)}
+}
+function play(){
+ queue=[];playing=!playing;
+ if(playing&&!historyMoves.length&&!anim){playing=false;queue=superflip.map(m=>({...m,undo:false}))}
+ sync();pump()
+}
+
+let yaw=40,pitch=19,speed=1,hits=[];
+function camera(v){return rotate(rotate(v,1,-yaw*deg),0,pitch*deg)}
+function project([x,y,z]){let scale=112/(1-z/13);return [311+x*scale,262-y*scale]}
+function renderCube(move,t){
+ ctx.clearRect(0,0,630,630);hits=[];
+ const surfaces=[];
+ const dq=move?(move.q===3?-1:move.q):0;
+ const ang=move?sign(move.f)*(-dq)*pi/2*t:0;
+ for(const p of pieces){
+  const transform=v=>camera(move&&affected(p,move.f)?rotate(v,move.f%3,ang):v);
+  const center=transform(p);
+  for(let f=0;f<6;f++){
+   const n=axis(f),normal=transform(n);
+   if(normal[2]*13-center.reduce((a,x,i)=>a+x*normal[i],0)<.5)continue;
+   const id=lookup.get(key(p)+'/'+key(n));
+   function point(u,v){
+    let q=p.slice();q[f%3]+=sign(f)*.5;q[(f+1)%3]+=u;q[(f+2)%3]+=v;return project(transform(q))
+   }
+   surfaces.push({point,id,f,z:center[2]+normal[2]*.5})
+  }
+ }
+ surfaces.sort((a,b)=>a.z-b.z);
+ for(const {point:P,id,f} of surfaces){
+  let path=new Path2D();path.moveTo(...P(-.5,-.5));
+  for(const [x,y] of [[.5,-.5],[.5,.5],[-.5,.5]])path.lineTo(...P(x,y));
+  path.closePath();ctx.strokeStyle=ctx.fillStyle='#142956';ctx.lineWidth=2;ctx.stroke(path);ctx.fill(path);
+  if(id===undefined)continue;
+  hits.push({path,f});ctx.fillStyle=colors[state[id]];
+  let a=.437,b=.309;ctx.beginPath();ctx.moveTo(...P(-b,-a));
+  for(let k=0;k<4;k++){
+   const corner=(x,y)=>{for(let j=0;j<k;j++)[x,y]=[-y,x];return P(x,y)};
+   ctx.lineTo(...corner(b,-a));ctx.quadraticCurveTo(...corner(a,-a),...corner(a,-b))
+  }
+  ctx.closePath();ctx.fill();
+  if(id===hover){ctx.strokeStyle='#ff842f';ctx.lineWidth=7;ctx.stroke()}
+ }
+}
+
+// Nine circles: 3 families of 3 concentric circles whose 54 crossings are the 54 stickers.
+const dTri=248,hTri=dTri*Math.sqrt(3)/2;
+const centers=[
+ [576+dTri/2,1103],     // axis 0 (X: L, M, R)
+ [576,1103-hTri],       // axis 1 (Y: D, E, U)
+ [576-dTri/2,1103]      // axis 2 (Z: B, S, F)
+];
+const radii=[185,245,299]; // layer -1, 0, +1
+function intersectCircles(c1,r1,c2,r2,branch){
+ const dx=c2[0]-c1[0],dy=c2[1]-c1[1],dist=Math.hypot(dx,dy);
+ const a=(r1*r1-r2*r2+dist*dist)/(2*dist);
+ const h=Math.sqrt(Math.max(0,r1*r1-a*a));
+ const mx=c1[0]+a*dx/dist,my=c1[1]+a*dy/dist;
+ return [mx+branch*(-dy/dist)*h,my+branch*(dx/dist)*h]
+}
+function svg(parent,tag,attrs){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ $(parent).append(el);return el
+}
+const ringEls=[];
+for(let a=0;a<3;a++){
+ ringEls[a]=[];
+ for(let layer=0;layer<3;layer++){
+  ringEls[a][layer]=svg('rings','circle',{cx:centers[a][0],cy:centers[a][1],r:radii[layer]});
+ }
+}
+const points=slots.map(({f,p})=>{
+ const a=f%3,b=(a+1)%3,c=(a+2)%3;
+ return intersectCircles(centers[b],radii[p[b]+1],centers[c],radii[p[c]+1],-sign(f))
+});
+const dots=slots.map((sl,i)=>{
+ const dot=svg('dots','circle',{class:'dot',r:19});
+ const title=document.createElementNS(dot.namespaceURI,'title');
+ title.textContent='Turn '+names[sl.f]+' face';dot.append(title);
+ dot.onclick=e=>request(sl.f,e.shiftKey?3:1);
+ dot.onpointerenter=()=>{hover=i;draw()};
+ dot.onpointerleave=()=>{hover=-1;draw()};
+ return dot
+});
+
+function unwrap(a1,a2,dir){
+ let da=(a2-a1)%(2*pi);
+ if(dir>0){if(da<=1e-6)da+=2*pi}
+ else{if(da>=-1e-6)da-=2*pi}
+ return da
+}
+function draw(){
+ const move=anim?.move,t=anim?(1-Math.cos(pi*anim.t))/2:0;
+ renderCube(move,t);
+ $('links').replaceChildren();
+
+ // Highlight the active or hovered face's circle (default to U outer circle when idle).
+ const activeFace=move?move.f:hover>=0?slots[hover].f:1;
+ for(let a=0;a<3;a++)for(let l=0;l<3;l++){
+  const isHi=(a===activeFace%3)&&(l===(sign(activeFace)+1));
+  const el=ringEls[a][l];
+  el.setAttribute('stroke',isHi?'#132857':'#dbe9ef');
+  el.setAttribute('stroke-width',isHi?5.5:1.8);
+ }
+
+ const moving=[];
+ dots.forEach((dot,i)=>{
+  let [x,y]=points[i];
+  if(move&&affected(slots[i].p,move.f)&&i!==move.f*9+4){
+   moving.push(dot);
+   const {f,q}=move,dq=q===3?-1:q;
+   const stepPerm=permQ[dq>0?f:f+6];
+   const mid=stepPerm[i],dest=q===2?stepPerm[mid]:mid;
+   if(slots[i].f!==f){
+    // Belt sticker: glide smoothly along the face's circle arc.
+    const [cx,cy]=centers[f%3],R=radii[sign(f)+1],dir=sign(f)*Math.sign(dq);
+    const a1=Math.atan2(points[i][1]-cy,points[i][0]-cx);
+    const aMid=Math.atan2(points[mid][1]-cy,points[mid][0]-cx);
+    let da=unwrap(a1,aMid,dir);
+    if(q===2){
+     const a2=Math.atan2(points[dest][1]-cy,points[dest][0]-cx);
+     da+=unwrap(aMid,a2,dir);
+    }
+    const ang=a1+da*t;
+    x=cx+R*Math.cos(ang);y=cy+R*Math.sin(ang);
+    const large=Math.abs(da)>pi?1:0,sweep=dir>0?1:0;
+    svg('links','path',{
+     d:`M${points[i][0].toFixed(1)} ${points[i][1].toFixed(1)} A${R} ${R} 0 ${large} ${sweep} ${points[dest][0].toFixed(1)} ${points[dest][1].toFixed(1)}`,
+     opacity:.55
+    });
+   }else{
+    // Face sticker: rotate smoothly around the face's centre.
+    const [fcx,fcy]=points[f*9+4],dir=Math.sign(dq);
+    const seg=(pA,pB,u)=>{
+     const r1=Math.hypot(pA[0]-fcx,pA[1]-fcy),r2=Math.hypot(pB[0]-fcx,pB[1]-fcy);
+     const a1=Math.atan2(pA[1]-fcy,pA[0]-fcx),a2=Math.atan2(pB[1]-fcy,pB[0]-fcx);
+     const da=unwrap(a1,a2,dir),r=r1+(r2-r1)*u,a=a1+da*u;
+     return [fcx+r*Math.cos(a),fcy+r*Math.sin(a)]
+    };
+    const quad=(pA,pB)=>{
+     const [mx,my]=seg(pA,pB,.5);
+     return `${(2*mx-.5*(pA[0]+pB[0])).toFixed(1)} ${(2*my-.5*(pA[1]+pB[1])).toFixed(1)} ${pB[0].toFixed(1)} ${pB[1].toFixed(1)}`
+    };
+    if(q===2){
+     [x,y]=t<.5?seg(points[i],points[mid],t*2):seg(points[mid],points[dest],(t-.5)*2);
+     svg('links','path',{
+      d:`M${points[i][0].toFixed(1)} ${points[i][1].toFixed(1)} Q${quad(points[i],points[mid])} Q${quad(points[mid],points[dest])}`,
+      opacity:.55
+     });
+    }else{
+     [x,y]=seg(points[i],points[dest],t);
+     svg('links','path',{
+      d:`M${points[i][0].toFixed(1)} ${points[i][1].toFixed(1)} Q${quad(points[i],points[dest])}`,
+      opacity:.55
+     });
+    }
+   }
+  }
+  dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+  dot.setAttribute('fill',colors[state[i]]);
+  dot.setAttribute('r',i===hover?23:19);
+  dot.setAttribute('stroke',i===hover?'#ff8247':'#151f41');
+ });
+ moving.forEach(dot=>$('dots').append(dot));
+ document.querySelectorAll('#faces button').forEach(b=>{
+  b.classList.toggle('active',!!move&&+b.dataset.f===move.f&&+b.dataset.q===move.q)
+ });
+}
+
+for(let [f,q] of [[2,1],[0,1],[1,1],[2,3],[0,3],[1,3],[5,1],[3,1],[4,1],[5,3],[3,3],[4,3]]){
+ const b=document.createElement('button');b.textContent=label({f,q});
+ b.dataset.f=f;b.dataset.q=q;
+ b.style.setProperty('--c',colors[scheme[f]]==='#fff'?'#dfe4ed':colors[scheme[f]]);
+ b.onclick=()=>request(f,q);$('faces').append(b)
+}
+const dials=[];
+function dial(title,min,max,step,unit,get,set){
+ const box=document.createElement('div'),k=document.createElement('div'),out=document.createElement('output');
+ document.querySelector('.dials').append(box);box.append(k,title,out);
+ k.className='knob';k.tabIndex=0;k.role='slider';k.setAttribute('aria-label',title);
+ k.setAttribute('aria-valuemin',min);k.setAttribute('aria-valuemax',max);
+ function update(){
+  k.style.setProperty('--v',270*(get()-min)/(max-min)+'deg');
+  out.value=get()+unit;k.setAttribute('aria-valuenow',get())
+ }
+ dials.push(update);update();
+ function change(v){set(Math.max(min,Math.min(max,Math.round(v/step)*step)));update();draw()}
+ let y,v;
+ k.onpointerdown=e=>{k.setPointerCapture(e.pointerId);y=e.clientY;v=get()};
+ k.onpointermove=e=>{if(k.hasPointerCapture(e.pointerId))change(v+(y-e.clientY)*(max-min)/180)};
+ k.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();change(get()+(/Up|Right/.test(e.key)?step:-step))}};
+ k.onwheel=e=>{e.preventDefault();change(get()-Math.sign(e.deltaY)*step)}
+}
+dial('Speed',.25,4,.25,'×',()=>speed,v=>speed=v);
+dial('Orbit',-180,180,1,'°',()=>yaw,v=>yaw=v);
+dial('Tilt',-89,89,1,'°',()=>pitch,v=>pitch=v);
+
+let drag;
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId);
+ drag=[e.clientX,e.clientY,yaw,pitch,false]
+};
+canvas.onpointermove=e=>{
+ if(!drag)return;
+ const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
+ if(!drag[4]&&Math.hypot(dx,dy)<4)return;
+ drag[4]=true;yaw=Math.round(((drag[2]-dx*.55+5400+180)%360)-180);
+ pitch=Math.round(Math.max(-89,Math.min(89,drag[3]+dy*.55)));
+ dials.forEach(fn=>fn());draw()
+};
+canvas.onpointerup=e=>{
+ if(drag&&!drag[4]){
+  const box=canvas.getBoundingClientRect();
+  const hit=hits.slice().reverse().find(h=>ctx.isPointInPath(h.path,(e.clientX-box.left)*canvas.width/box.width,(e.clientY-box.top)*canvas.height/box.height));
+  if(hit)request(hit.f,e.shiftKey||e.button===2?3:1)
+ }
+ drag=null
+};
+canvas.onpointercancel=()=>drag=null;canvas.oncontextmenu=e=>e.preventDefault();
+
+$('solve').onclick=play;
+$('undo').onclick=()=>{
+ playing=false;
+ for(let i=queue.length-1;i>=0;i--){
+  if(!queue[i].undo){queue.splice(i,1);sync();return}
+ }
+ if(anim&&!anim.move.undo&&!anim.undone){
+  anim.undone=true;
+  const inv=inverse(anim.move);
+  queue.push({f:inv.f,q:inv.q,undo:true});
+  sync();return
+ }
+ if(undoStack.length){
+  const inv=inverse(undoStack.pop());
+  queue.push({f:inv.f,q:inv.q,undo:true});
+  sync();pump()
+ }
+};
+$('reset').onclick=()=>load([]);
+$('home').onclick=()=>{yaw=40;pitch=19;speed=1;dials.forEach(fn=>fn());load(superflip)};
+$('shuffle').onclick=()=>{
+ load([]);
+ while(queue.length<20){
+  const f=Math.floor(Math.random()*6),q=1+Math.floor(Math.random()*3);
+  if(queue.at(-1)?.f!==f)queue.push({f,q,undo:false})
+ }
+ sync();pump()
+};
+
+const muteBtn=$('mute-btn');
+function syncMute(){
+ muteBtn.classList.toggle('muted',muted);
+ muteBtn.setAttribute('aria-pressed',String(muted));
+ muteBtn.setAttribute('aria-label',muted?'Unmute sound':'Mute sound');
+ muteBtn.title=muted?'Unmute sound':'Mute sound';
+ muteBtn.querySelector('.sound-on').style.display=muted?'none':'';
+ muteBtn.querySelector('.sound-off').style.display=muted?'':'none';
+}
+muteBtn.onclick=()=>{muted=!muted;syncMute();if(!muted)loadSwoosh()};
+syncMute();
+
+const infoModal=$('info-modal');
+$('info-btn').onclick=()=>infoModal.showModal();
+infoModal.querySelector('.modal-close').onclick=()=>infoModal.close();
+infoModal.onclick=e=>{if(e.target===infoModal)infoModal.close()};
+
+document.addEventListener('keydown',e=>{
+ if(infoModal.open)return;
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click();return}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const f=names.indexOf(e.key.toUpperCase());
+ if(f>=0)request(f,e.shiftKey?3:1);
+ if(e.code==='Space'&&!e.target.closest('button,summary')){e.preventDefault();play()}
+});
+
+canvas.width=canvas.height=1260;ctx.scale(2,2);
+load(superflip);
+</script>
+</html>
