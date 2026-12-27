@@ -1,4 +1,6 @@
 const DEFAULT_PROJECTS = [
+  { "title": "Life Paths",  "link": "demos/life-paths/index.html",                     "icon": "lifepaths" },
+  { "title": "Mandelbrot Leaf", "link": "demos/mandelbrot-leaf/index.html",            "icon": "mandelbrot" },
   { "title": "Rubik's Cube", "link": "demos/rubiks/rubiks-graph.html",                 "icon": "rubiks" },
   { "title": "The Odds",    "link": "demos/the-odds/index.html",                       "icon": "odds" },
   { "title": "Optical Illusions", "link": "demos/optical-illusions/index.html",        "icon": "illusions" },
@@ -26,6 +28,8 @@ const DEFAULT_PROJECTS = [
 ];
 
 const ICONS = {
+  lifepaths: `<svg viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="21"/><circle cx="4" cy="12" r="1.4"/><circle cx="12" cy="11" r="1.4"/><path d="M5.4 12c2.5 0 4.2-1 6.6-1"/><path d="M12 11c2.5-.5 4.8-3 8-5"/><path d="M12 11c3 0 5.5 1 8 1"/><path d="M12 11c2.5.8 4.8 3.5 8 6"/></svg>`,
+  mandelbrot: `<svg viewBox="0 0 24 24"><path d="M12 3C7.2 5.6 4.8 10 5.5 14.5 6.2 18.6 9.5 21 12 22c2.5-1 5.8-3.4 6.5-7.5C19.2 10 16.8 5.6 12 3z"/><line x1="12" y1="3" x2="12" y2="22"/><line x1="12" y1="11" x2="8" y2="8.5"/><line x1="12" y1="11" x2="16" y2="8.5"/><line x1="12" y1="15.5" x2="7.5" y2="13"/><line x1="12" y1="15.5" x2="16.5" y2="13"/></svg>`,
   rubiks: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="9.33" y1="4" x2="9.33" y2="20"/><line x1="14.67" y1="4" x2="14.67" y2="20"/><line x1="4" y1="9.33" x2="20" y2="9.33"/><line x1="4" y1="14.67" x2="20" y2="14.67"/></svg>`,
   odds: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="8.5" cy="15.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/></svg>`,
   illusions: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="21"/></svg>`,

@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life Paths — Wait But Why (Animated)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --green: #14b500;
+      --green-bright: #19d400;
+      --closed: #0a0a0a;
+      --gray: #7c7c7c;
+      --ui-bg: rgba(255, 255, 255, 0.92);
+      --ui-border: #e4e4e4;
+      --ui-text: #333333;
+      --ui-hover: #f2f2f2;
+      --ui-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      --font: 'Chalkboard SE', 'Chalkboard', 'Balsamiq Sans', 'Fredoka', 'Comic Sans MS', cursive, sans-serif;
+    }
+
+    body.dark {
+      --bg: #15191c;
+      --green: #26e014;
+      --green-bright: #4eff3d;
+      --closed: #e4e8ec;
+      --gray: #8f98a0;
+      --ui-bg: rgba(26, 31, 35, 0.92);
+      --ui-border: #2f373e;
+      --ui-text: #e2e6ea;
+      --ui-hover: #252c32;
+      --ui-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      font-family: var(--font);
+      color: var(--closed);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px 48px;
+    }
+
+    svg#scene {
+      width: 100%;
+      height: 100%;
+      max-width: 1480px;
+      max-height: 925px;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Typography */
+    .label {
+      font-family: var(--font);
+      font-weight: 400;
+      paint-order: stroke;
+      stroke-linejoin: round;
+      transition: opacity 0.55s ease, fill 0.3s ease, stroke 0.3s ease;
+    }
+
+    .label-key-title {
+      font-size: 42px;
+      font-weight: 700;
+      fill: var(--closed);
+      letter-spacing: 3px;
+    }
+
+    .label-key-item {
+      font-size: 26px;
+      letter-spacing: 1.3px;
+      stroke-width: 0.7px;
+    }
+
+    .label-key-closed { fill: var(--closed); stroke: var(--closed); }
+    .label-key-open { fill: var(--green); stroke: var(--green); }
+
+    .label-today {
+      font-size: 38px;
+      fill: var(--gray);
+      stroke: var(--gray);
+      stroke-width: 0.8px;
+      letter-spacing: 2.5px;
+    }
+
+    .label-green-big {
+      font-size: 39px;
+      fill: var(--green);
+      stroke: var(--green);
+      stroke-width: 0.9px;
+      letter-spacing: 0.4px;
+    }
+
+    .label-green-mid {
+      font-size: 33px;
+      fill: var(--green);
+      stroke: var(--green);
+      stroke-width: 0.8px;
+      letter-spacing: 0.3px;
+    }
+
+    .label-timeline {
+      font-size: 38px;
+      fill: var(--closed);
+      stroke: var(--closed);
+      stroke-width: 0.9px;
+      letter-spacing: 7px;
+    }
+
+    .label-wbw {
+      font-size: 12.5px;
+      fill: var(--closed);
+      letter-spacing: 1.5px;
+      font-weight: 700;
+    }
+
+    .key-box-closed { fill: var(--closed); transition: fill 0.3s ease; }
+    .key-box-open { fill: var(--green); transition: fill 0.3s ease; }
+
+    /* Paths */
+    .past-branch {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .life-path {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.3s ease;
+    }
+
+    .future-branch {
+      fill: none;
+      stroke: var(--green);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      cursor: pointer;
+      transition: opacity 0.22s ease, stroke 0.22s ease;
+    }
+
+    .future-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 18;
+      stroke-linecap: round;
+      cursor: pointer;
+    }
+
+    .scene-dimmed .future-branch {
+      opacity: 0.22;
+    }
+
+    .scene-dimmed .future-branch.is-highlighted {
+      opacity: 1;
+      stroke: var(--green-bright);
+    }
+
+    /* Zero-cost GPU compositor gentle living sway on open future canopy */
+    @keyframes futureBreathe {
+      0%, 100% { transform: rotate(-0.32deg) scaleY(0.998); }
+      50% { transform: rotate(0.32deg) scaleY(1.003); }
+    }
+
+    #future-canopy {
+      transform-origin: 812px 450px;
+    }
+
+    #future-canopy.living {
+      animation: futureBreathe 8.5s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #future-canopy.living { animation: none; }
+      .today-halo.active { animation: none; }
+    }
+
+    .hand-arrow {
+      fill: none;
+      stroke: var(--closed);
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.3s ease;
+    }
+
+    .timeline-shaft {
+      fill: none;
+      stroke: var(--closed);
+      stroke-width: 9;
+      stroke-linecap: butt;
+      transition: stroke 0.3s ease;
+    }
+
+    .timeline-head {
+      fill: var(--closed);
+      transition: fill 0.3s ease;
+    }
+
+    #today-bar {
+      stroke: var(--gray);
+      transition: stroke 0.3s ease;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 0.36; }
+      50% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .today-halo {
+      fill: var(--green);
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .today-halo.active {
+      animation: dotPulse 2.8s ease-out infinite;
+    }
+
+    /* Ultra-minimal symbol-only floating pill */
+    .controls {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 8px;
+      background: var(--ui-bg);
+      border: 1.5px solid var(--ui-border);
+      border-radius: 999px;
+      box-shadow: var(--ui-shadow);
+      z-index: 20;
+      opacity: 0.34;
+      transition: opacity 0.22s ease, background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .controls:hover,
+    .controls.menu-open {
+      opacity: 1;
+    }
+
+    .ctrl-btn {
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1;
+      color: var(--ui-text);
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--ui-hover);
+    }
+
+    .ctrl-btn.accent {
+      color: var(--green);
+    }
+
+    .ctrl-sep {
+      width: 1px;
+      height: 14px;
+      background: var(--ui-border);
+      margin: 0 3px;
+    }
+
+    .export-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .export-menu {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      right: -4px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px;
+      background: var(--ui-bg);
+      border: 1.5px solid var(--ui-border);
+      border-radius: 12px;
+      box-shadow: var(--ui-shadow);
+    }
+
+    .export-menu.open {
+      display: flex;
+    }
+
+    .export-opt {
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ui-text);
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .export-opt:hover {
+      background: var(--ui-hover);
+    }
+  </style>
+</head>
+<body>
+  <audio id="bg-audio" src="branchgrow.mp3" preload="metadata" loop></audio>
+
+  <div class="stage">
+    <svg id="scene" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Life Paths diagram: The Past, Today, and The Future">
+      <defs>
+        <clipPath id="pastClip">
+          <rect x="0" y="0" width="808" height="1000" />
+        </clipPath>
+      </defs>
+
+      <!-- KEY (Top Left) -->
+      <g id="key-group" opacity="0">
+        <text x="290" y="48" text-anchor="middle" class="label label-key-title">KEY</text>
+        <rect x="64" y="84" width="33" height="33" rx="5" class="key-box-closed" />
+        <text x="118" y="110" class="label label-key-item label-key-closed">= LIFE PATHS CLOSED TO YOU</text>
+        <rect x="64" y="135" width="33" height="33" rx="5" class="key-box-open" />
+        <text x="118" y="161" class="label label-key-item label-key-open">= LIFE PATHS OPEN TO YOU</text>
+      </g>
+
+      <!-- CLOSED PAST BRANCHES (frozen in stone, clipped at TODAY bar) -->
+      <g id="past-branches-layer" clip-path="url(#pastClip)"></g>
+
+      <!-- YOUR LIFE PATH (Birth -> Today) -->
+      <path id="life-path" class="life-path" d="" />
+
+      <!-- OPEN FUTURE CANOPY (gently breathing on GPU compositor) -->
+      <g id="future-canopy">
+        <g id="future-branches-layer"></g>
+        <g id="future-hit-layer"></g>
+      </g>
+
+      <!-- LIGHT PULSES -->
+      <g id="pulses-layer" pointer-events="none"></g>
+
+      <!-- TODAY VERTICAL BAR & LABELS -->
+      <g id="today-group">
+        <text id="label-today" x="812" y="74" text-anchor="middle" class="label label-today" opacity="0">TODAY</text>
+        <line id="today-bar" x1="812" y1="104" x2="812" y2="892" stroke-width="14" stroke-linecap="round" />
+        <text id="label-wbw" x="826" y="812" class="label label-wbw" transform="rotate(90 826 812)" opacity="0">WAITBUTWHY</text>
+      </g>
+
+      <!-- BIRTH DOT & TODAY DOT -->
+      <g id="dots-layer">
+        <circle id="birth-dot" cx="80" cy="495" r="13.5" fill="var(--green)" transform="scale(0)" style="transform-box: fill-box; transform-origin: center;" />
+        <circle id="today-halo" class="today-halo" cx="812" cy="450" r="13" />
+        <circle id="today-dot" cx="812" cy="450" r="12.5" fill="var(--green)" transform="scale(0)" style="transform-box: fill-box; transform-origin: center;" />
+      </g>
+
+      <!-- ANNOTATIONS & HAND-DRAWN ARROWS -->
+      <g id="annotations-layer">
+        <g id="ann-born" opacity="0">
+          <text x="80" y="318" text-anchor="middle" class="label label-green-big">you're</text>
+          <text x="80" y="368" text-anchor="middle" class="label label-green-big">born</text>
+          <path id="arrow-born-shaft" class="hand-arrow" d="M 73 386 Q 71 428 77 468" />
+          <path id="arrow-born-head" class="hand-arrow" d="M 63 451 Q 71 462 77 470 Q 82 460 89 448" />
+        </g>
+
+        <g id="ann-lifepath" opacity="0">
+          <text x="116" y="636" text-anchor="middle" class="label label-green-big">your</text>
+          <text x="116" y="686" text-anchor="middle" class="label label-green-big">life path</text>
+          <path id="arrow-lifepath-shaft" class="hand-arrow" d="M 156 594 Q 186 546 221 514" />
+          <path id="arrow-lifepath-head" class="hand-arrow" d="M 199 514 Q 212 513 223 512 Q 219 524 217 536" />
+        </g>
+
+        <g id="ann-today" opacity="0">
+          <text x="892" y="566" text-anchor="middle" class="label label-green-mid">your</text>
+          <text x="892" y="608" text-anchor="middle" class="label label-green-mid">life,</text>
+          <text x="892" y="650" text-anchor="middle" class="label label-green-mid">today</text>
+          <path id="arrow-today-shaft" class="hand-arrow" d="M 885 536 Q 882 486 830 464" />
+          <path id="arrow-today-head" class="hand-arrow" d="M 848 456 Q 837 460 828 463 Q 834 473 840 482" />
+        </g>
+      </g>
+
+      <!-- BOTTOM TIMELINE: THE PAST / THE FUTURE -->
+      <g id="timeline-layer">
+        <g id="timeline-past" opacity="0">
+          <line id="past-arrow-shaft" class="timeline-shaft" x1="796" y1="932" x2="344" y2="932" />
+          <polygon id="past-arrow-head" class="timeline-head" points="324,932 349,919 349,945" />
+          <text x="562" y="988" text-anchor="middle" class="label label-timeline">THE PAST</text>
+        </g>
+        <g id="timeline-future" opacity="0">
+          <line id="future-arrow-shaft" class="timeline-shaft" x1="828" y1="932" x2="1285" y2="932" />
+          <polygon id="future-arrow-head" class="timeline-head" points="1305,932 1280,919 1280,945" />
+          <text x="1066" y="988" text-anchor="middle" class="label label-timeline">THE FUTURE</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Minimal symbol-only floating pill -->
+  <div id="controls" class="controls" aria-label="Controls">
+    <button id="btn-replay" class="ctrl-btn accent" title="Replay">↻</button>
+    <button id="btn-newlife" class="ctrl-btn" title="New Life">✦</button>
+    <button id="btn-original" class="ctrl-btn" title="Original" style="display:none">↺</button>
+    <div class="ctrl-sep"></div>
+    <button id="btn-sound" class="ctrl-btn" title="Sound">🔊</button>
+    <button id="btn-theme" class="ctrl-btn" title="Theme">☾</button>
+    <div class="export-wrap">
+      <button id="btn-export" class="ctrl-btn" title="Export">↓</button>
+      <div id="export-menu" class="export-menu">
+        <button id="btn-export-png" class="export-opt">PNG</button>
+        <button id="btn-export-svg" class="export-opt">SVG</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const TOTAL_INTRO_MS = 8600;
+
+      function mulberry32(seed) {
+        return function () {
+          let t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function pointsToSmoothPath(pts, tension = 0.5) {
+        if (pts.length < 2) return '';
+        let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[Math.min(pts.length - 1, i + 2)];
+          const cp1x = p1[0] + ((p2[0] - p0[0]) / 6) * tension * 2;
+          const cp1y = p1[1] + ((p2[1] - p0[1]) / 6) * tension * 2;
+          const cp2x = p2[0] - ((p3[0] - p1[0]) / 6) * tension * 2;
+          const cp2y = p2[1] - ((p3[1] - p1[1]) / 6) * tension * 2;
+          d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+        }
+        return d;
+      }
+
+      function handify(pts, rng, amp = 5) {
+        const out = [pts[0]];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [x1, y1] = pts[i];
+          const [x2, y2] = pts[i + 1];
+          if (Math.hypot(x2 - x1, y2 - y1) > 62) {
+            out.push([
+              (x1 + x2) * 0.5 + (rng() - 0.5) * amp,
+              (y1 + y2) * 0.5 + (rng() - 0.5) * amp * 1.4
+            ]);
+          }
+          out.push(pts[i + 1]);
+        }
+        return out;
+      }
+
+      // =========================================================================
+      // 1. ORIGINAL WAIT BUT WHY TREE (Seed 0)
+      // =========================================================================
+      const ORIG_LIFE_PATH = [
+        [80, 495], [128, 498], [176, 496], [218, 502], [258, 518],
+        [292, 544], [332, 566], [372, 583], [418, 578], [468, 584],
+        [516, 578], [556, 548], [608, 550], [662, 547], [700, 514],
+        [720, 476], [726, 442], [752, 412], [782, 424], [812, 450]
+      ];
+
+      const ORIG_PAST_BRANCHES = [
+        { pts: [[164, 496], [218, 474], [268, 434], [344, 424], [426, 396], [468, 318], [534, 272], [608, 248], [672, 206], [734, 152], [808, 126]], w: 6.5 },
+        { pts: [[706, 178], [756, 172], [808, 152]], w: 6 },
+        { pts: [[642, 224], [696, 204], [752, 228], [808, 240]], w: 6 },
+        { pts: [[568, 260], [625, 286], [688, 294], [750, 272], [808, 268]], w: 6.2 },
+        { pts: [[492, 304], [552, 316], [615, 296], [678, 318], [744, 316], [808, 298]], w: 6 },
+        { pts: [[676, 318], [740, 288], [808, 274]], w: 5.5 },
+        { pts: [[426, 396], [492, 392], [564, 384], [634, 354], [702, 326], [760, 318], [808, 302]], w: 6.2 },
+        { pts: [[624, 358], [688, 392], [754, 392], [808, 380]], w: 6 },
+        { pts: [[546, 386], [608, 412], [670, 404], [734, 376], [808, 358]], w: 5.8 },
+        { pts: [[218, 474], [284, 462], [352, 474], [428, 456], [500, 410], [568, 394], [636, 404], [684, 444], [754, 466], [808, 496]], w: 6.2 },
+        { pts: [[352, 474], [418, 488], [488, 476], [560, 458], [632, 442], [704, 412], [762, 422], [808, 406]], w: 6 },
+        { pts: [[488, 476], [554, 492], [620, 480], [686, 456], [752, 474], [808, 502]], w: 5.8 },
+        { pts: [[242, 464], [312, 478], [386, 514], [462, 558], [534, 540], [610, 516], [688, 492], [756, 518], [808, 536]], w: 6 },
+        { pts: [[534, 540], [596, 578], [662, 594], [736, 566], [808, 554]], w: 6 },
+        { pts: [[662, 547], [718, 532], [768, 526], [808, 528]], w: 5.8 },
+        { pts: [[706, 502], [758, 492], [808, 500]], w: 5.6 },
+        { pts: [[258, 518], [298, 596], [326, 682], [362, 742], [404, 784], [468, 804], [528, 848], [618, 868], [710, 874], [766, 856], [808, 878]], w: 6.6 },
+        { pts: [[296, 592], [358, 636], [426, 658], [492, 688], [568, 720], [642, 738], [724, 734], [808, 746]], w: 6.2 },
+        { pts: [[360, 638], [418, 696], [486, 706], [562, 734], [634, 764], [718, 768], [808, 774]], w: 6 },
+        { pts: [[326, 682], [388, 718], [456, 756], [536, 772], [616, 786], [710, 818], [808, 834]], w: 6 },
+        { pts: [[366, 742], [434, 764], [508, 796], [588, 834], [674, 836], [748, 822], [808, 830]], w: 5.8 },
+        { pts: [[508, 796], [582, 798], [658, 804], [736, 808], [808, 794]], w: 5.8 },
+        { pts: [[616, 786], [682, 758], [748, 742], [808, 756]], w: 5.6 },
+        { pts: [[454, 582], [488, 636], [552, 676], [622, 696], [708, 700], [808, 714]], w: 6.2 },
+        { pts: [[518, 576], [572, 608], [640, 624], [718, 626], [808, 624]], w: 6.2 },
+        { pts: [[584, 612], [646, 658], [722, 674], [808, 672]], w: 6 },
+        { pts: [[640, 624], [712, 602], [766, 588], [808, 578]], w: 5.8 },
+        { pts: [[686, 668], [746, 650], [808, 646]], w: 5.6 },
+        { pts: [[556, 676], [628, 662], [704, 686], [764, 694], [808, 704]], w: 5.6 },
+        { pts: [[638, 738], [712, 714], [766, 722], [808, 726]], w: 5.6 },
+        { pts: [[476, 702], [516, 756], [578, 766], [650, 774], [726, 784], [808, 780]], w: 5.6 },
+        { pts: [[662, 594], [726, 608], [774, 614], [808, 602]], w: 5.6 },
+        { pts: [[568, 720], [612, 756], [678, 792], [746, 804], [808, 814]], w: 5.5 },
+        { pts: [[624, 286], [684, 248], [748, 212], [808, 206]], w: 5.6 },
+        { pts: [[706, 412], [758, 396], [808, 384]], w: 5.6 },
+        { pts: [[732, 376], [772, 344], [808, 332]], w: 5.5 }
+      ];
+
+      const ORIG_FUTURE_TREE = [
+        { id: 'root', parent: null, pts: [[812, 450], [860, 446], [902, 434]], w: 8 },
+        { id: 'u1', parent: 'root', pts: [[902, 434], [938, 372], [972, 296], [1024, 232], [1096, 178]], w: 7.6 },
+        { id: 'u1a', parent: 'u1', pts: [[1096, 178], [1166, 118], [1246, 78], [1338, 52], [1438, 50], [1545, 58]], w: 7.4 },
+        { id: 'u1a1', parent: 'u1a', pts: [[1246, 78], [1334, 88], [1428, 76], [1518, 64], [1574, 58]], w: 7 },
+        { id: 'u1a2', parent: 'u1a', pts: [[1338, 52], [1416, 62], [1496, 52], [1560, 48]], w: 6.8 },
+        { id: 'u1b', parent: 'u1', pts: [[1096, 178], [1174, 156], [1262, 128], [1356, 108], [1454, 114], [1554, 134]], w: 7.2 },
+        { id: 'u1b1', parent: 'u1b', pts: [[1262, 128], [1348, 126], [1436, 104], [1512, 102]], w: 6.8 },
+        { id: 'u1c', parent: 'u1', pts: [[1024, 232], [1106, 212], [1192, 178], [1286, 166], [1382, 152], [1486, 162]], w: 7.2 },
+        { id: 'u1c1', parent: 'u1c', pts: [[1192, 178], [1274, 194], [1362, 198], [1448, 172], [1542, 180]], w: 6.8 },
+        { id: 'u1d', parent: 'u1', pts: [[972, 296], [1052, 272], [1138, 240], [1234, 228], [1332, 236], [1432, 212], [1522, 208]], w: 7.2 },
+        { id: 'u1d1', parent: 'u1d', pts: [[1234, 228], [1322, 216], [1414, 194], [1518, 204]], w: 6.6 },
+        { id: 'u1e', parent: 'u1', pts: [[938, 372], [1014, 316], [1102, 286], [1198, 284], [1292, 278], [1386, 260], [1474, 236], [1548, 242]], w: 7.2 },
+        { id: 'u1e1', parent: 'u1e', pts: [[1198, 284], [1284, 304], [1376, 308], [1468, 282], [1534, 276]], w: 6.8 },
+        { id: 'u1e2', parent: 'u1e', pts: [[1320, 274], [1402, 292], [1484, 326], [1546, 334]], w: 6.6 },
+        { id: 'm1', parent: 'root', pts: [[902, 434], [976, 404], [1054, 366], [1138, 336], [1228, 344]], w: 7.4 },
+        { id: 'm1a', parent: 'm1', pts: [[1228, 344], [1316, 330], [1408, 334], [1494, 352], [1564, 362]], w: 7 },
+        { id: 'm1b', parent: 'm1', pts: [[1138, 336], [1218, 378], [1308, 396], [1404, 386], [1496, 376], [1566, 390]], w: 7 },
+        { id: 'm1c', parent: 'm1', pts: [[1054, 366], [1132, 396], [1226, 406], [1322, 424], [1418, 434], [1508, 410], [1562, 424]], w: 7 },
+        { id: 'm1c1', parent: 'm1c', pts: [[1280, 416], [1368, 412], [1454, 396], [1546, 396]], w: 6.6 },
+        { id: 'm2', parent: 'root', pts: [[860, 446], [936, 466], [1016, 462], [1096, 456], [1182, 468]], w: 7.5 },
+        { id: 'm2a', parent: 'm2', pts: [[1182, 468], [1268, 456], [1356, 452], [1444, 462], [1540, 452]], w: 7.2 },
+        { id: 'm2a1', parent: 'm2a', pts: [[1356, 452], [1442, 446], [1524, 476], [1568, 488]], w: 6.8 },
+        { id: 'm2b', parent: 'm2', pts: [[1182, 468], [1264, 494], [1352, 514], [1442, 536], [1526, 526], [1574, 528]], w: 7 },
+        { id: 'm2b1', parent: 'm2b', pts: [[1352, 514], [1436, 502], [1518, 490], [1566, 496]], w: 6.6 },
+        { id: 'm2c', parent: 'm2', pts: [[1096, 456], [1166, 516], [1248, 548], [1338, 566], [1428, 578], [1516, 568], [1568, 586]], w: 7.2 },
+        { id: 'm2c1', parent: 'm2c', pts: [[1248, 548], [1332, 538], [1418, 548], [1498, 558], [1572, 554]], w: 6.8 },
+        { id: 'm2c2', parent: 'm2c', pts: [[1338, 566], [1422, 608], [1508, 628], [1576, 624]], w: 6.8 },
+        { id: 'd1', parent: 'm2', pts: [[936, 466], [992, 522], [1052, 568], [1128, 588], [1214, 602]], w: 7.5 },
+        { id: 'd1a', parent: 'd1', pts: [[1214, 602], [1302, 606], [1392, 628], [1478, 652], [1568, 666]], w: 7 },
+        { id: 'd1b', parent: 'd1', pts: [[1128, 588], [1206, 644], [1292, 672], [1386, 694], [1476, 706], [1578, 704]], w: 7.2 },
+        { id: 'd1b1', parent: 'd1b', pts: [[1292, 672], [1378, 664], [1464, 682], [1558, 690]], w: 6.6 },
+        { id: 'd1c', parent: 'd1', pts: [[1052, 568], [1116, 636], [1192, 688], [1278, 722], [1372, 744], [1468, 754], [1568, 738]], w: 7.2 },
+        { id: 'd1c1', parent: 'd1c', pts: [[1278, 722], [1366, 718], [1456, 728], [1548, 722]], w: 6.8 },
+        { id: 'd2', parent: 'm2', pts: [[912, 462], [958, 558], [996, 646], [1046, 708], [1122, 746]], w: 7.6 },
+        { id: 'd2a', parent: 'd2', pts: [[1122, 746], [1206, 756], [1296, 774], [1388, 782], [1484, 788], [1568, 774]], w: 7.2 },
+        { id: 'd2b', parent: 'd2', pts: [[1122, 746], [1196, 788], [1282, 818], [1374, 834], [1468, 846], [1564, 838]], w: 7.2 },
+        { id: 'd2b1', parent: 'd2b', pts: [[1282, 818], [1368, 804], [1458, 812], [1554, 806]], w: 6.8 },
+        { id: 'd2c', parent: 'd2', pts: [[1046, 708], [1112, 778], [1188, 822], [1274, 848], [1364, 856], [1458, 868], [1552, 856]], w: 7.2 },
+        { id: 'd2d', parent: 'd2', pts: [[996, 646], [1072, 686], [1158, 708], [1246, 742], [1338, 764], [1436, 766], [1536, 756]], w: 6.8 }
+      ];
+
+      // =========================================================================
+      // 2. PROCEDURAL "NEW LIFE" TREE GENERATOR
+      // =========================================================================
+      function generateProceduralTree(seed) {
+        const rng = mulberry32(seed);
+        const clampY = (y, lo, hi) => Math.max(lo, Math.min(hi, y));
+
+        const lifePath = [[80, 495], [135, 496], [190, 498]];
+        let y = 498, vel = (rng() - 0.5) * 40;
+        for (let x = 250; x <= 770; x += 58) {
+          vel = vel * 0.55 + (rng() - 0.5) * 85;
+          y = clampY(y + vel, 340, 650);
+          lifePath.push([x, Math.round(y)]);
+        }
+        const todayY = Math.round(clampY(y + (rng() - 0.5) * 55, 390, 520));
+        lifePath.push([812, todayY]);
+
+        const sampleLifeY = x => {
+          for (let i = 0; i < lifePath.length - 1; i++) {
+            const [x1, y1] = lifePath[i], [x2, y2] = lifePath[i + 1];
+            if (x >= x1 && x <= x2) return y1 + (y2 - y1) * ((x - x1) / (x2 - x1));
+          }
+          return todayY;
+        };
+
+        const pastBranches = [];
+        const upperRidge = [[168, sampleLifeY(168)]];
+        for (let x = 230; x <= 760; x += 75) {
+          const frac = (x - 168) / 640;
+          upperRidge.push([x, Math.round(clampY(upperRidge[0][1] * (1 - frac) + 126 * frac + (rng() - 0.5) * 32, 120, 480))]);
+        }
+        upperRidge.push([808, 126]);
+        pastBranches.push({ pts: upperRidge, w: 6.5 });
+
+        const lowerRidge = [[245, sampleLifeY(245)]];
+        for (let x = 305; x <= 760; x += 75) {
+          const frac = (x - 245) / 563;
+          lowerRidge.push([x, Math.round(clampY(lowerRidge[0][1] * (1 - frac) + 874 * frac + (rng() - 0.5) * 32, 510, 880))]);
+        }
+        lowerRidge.push([808, 874]);
+        pastBranches.push({ pts: lowerRidge, w: 6.6 });
+
+        for (let ty = 136; ty <= 864; ty += 24) {
+          if (Math.abs(ty - todayY) <= 16) continue;
+          const isUpper = ty < todayY;
+          const minFork = isUpper ? 185 : 250;
+          const forkX = Math.round(minFork + Math.min(480, (1 - Math.abs(ty - todayY) / 420) * 340 + rng() * 240));
+          let startPt = [forkX, sampleLifeY(forkX)];
+          if (pastBranches.length > 2 && rng() < 0.65) {
+            const pick = pastBranches[Math.floor(rng() * pastBranches.length)];
+            const cand = pick.pts.find(p => p[0] >= minFork && p[0] <= 700 && ((isUpper && p[1] <= todayY + 20) || (!isUpper && p[1] >= todayY - 20)));
+            if (cand) startPt = [cand[0], cand[1]];
+          }
+          const pts = [startPt];
+          const steps = Math.max(2, Math.round((808 - startPt[0]) / 80));
+          for (let s = 1; s < steps; s++) {
+            const f = s / steps;
+            pts.push([
+              Math.round(startPt[0] + (808 - startPt[0]) * f),
+              clampY(Math.round(startPt[1] + (ty - startPt[1]) * Math.pow(f, 0.85) + (rng() - 0.5) * 36), 130, 870)
+            ]);
+          }
+          pts.push([808, clampY(Math.round(ty + (rng() - 0.5) * 8), 135, 872)]);
+          pastBranches.push({ pts, w: 5.5 + rng() * 0.9 });
+        }
+
+        const futureTree = [];
+        const rootPts = [[812, todayY], [858, todayY + (rng() - 0.5) * 14], [902, todayY + (rng() - 0.5) * 26]];
+        futureTree.push({ id: 'root', parent: null, pts: rootPts, w: 8 });
+
+        const bands = [
+          { yEnd: 70, count: 6, ySpread: 175 },
+          { yEnd: 265, count: 6, ySpread: 155 },
+          { yEnd: 465, count: 5, ySpread: 140 },
+          { yEnd: 660, count: 6, ySpread: 155 },
+          { yEnd: 845, count: 6, ySpread: 170 }
+        ];
+
+        let subIdx = 0;
+        bands.forEach((band, bIdx) => {
+          const midX = 1040 + Math.round(rng() * 100);
+          const midY = clampY(Math.round(todayY + (band.yEnd - todayY) * 0.55 + (rng() - 0.5) * 40), 120, 790);
+          const mainId = `b${bIdx}`;
+          const startPt = bIdx <= 1 ? rootPts[2] : rootPts[1];
+          const mainPts = [
+            startPt,
+            [Math.round((startPt[0] + midX) * 0.5), Math.round((startPt[1] + midY) * 0.5 + (rng() - 0.5) * 40)],
+            [midX, midY]
+          ];
+          futureTree.push({ id: mainId, parent: 'root', pts: mainPts, w: 7.5 });
+
+          for (let k = 0; k < band.count; k++) {
+            const endX = 1485 + Math.round(rng() * 92);
+            const targetY = clampY(band.yEnd + ((k / Math.max(1, band.count - 1)) - 0.5) * band.ySpread + (rng() - 0.5) * 26, 48, 868);
+            const anchor = k === 0 ? mainPts[2] : mainPts[1 + (k % 2)];
+            const pts = [anchor];
+            for (let s = 1; s < 4; s++) {
+              const f = s / 4;
+              pts.push([
+                Math.round(anchor[0] + (endX - anchor[0]) * f),
+                clampY(Math.round(anchor[1] + (targetY - anchor[1]) * Math.pow(f, 0.9) + (rng() - 0.5) * 32), 46, 870)
+              ]);
+            }
+            pts.push([endX, Math.round(targetY)]);
+            futureTree.push({ id: `s${subIdx++}`, parent: mainId, pts, w: 6.6 + rng() * 0.8 });
+          }
+        });
+
+        return { lifePath, pastBranches, futureTree, todayY };
+      }
+
+      // =========================================================================
+      // 3. DOM & STATE
+      // =========================================================================
+      const sceneEl = document.getElementById('scene');
+      const pastLayer = document.getElementById('past-branches-layer');
+      const futureCanopy = document.getElementById('future-canopy');
+      const futureLayer = document.getElementById('future-branches-layer');
+      const futureHitLayer = document.getElementById('future-hit-layer');
+      const pulsesLayer = document.getElementById('pulses-layer');
+      const lifePathEl = document.getElementById('life-path');
+
+      const keyGroup = document.getElementById('key-group');
+      const labelToday = document.getElementById('label-today');
+      const labelWbw = document.getElementById('label-wbw');
+      const todayBar = document.getElementById('today-bar');
+      const birthDot = document.getElementById('birth-dot');
+      const todayDot = document.getElementById('today-dot');
+      const todayHalo = document.getElementById('today-halo');
+      const annBorn = document.getElementById('ann-born');
+      const annLifePath = document.getElementById('ann-lifepath');
+      const annToday = document.getElementById('ann-today');
+      const timelinePast = document.getElementById('timeline-past');
+      const timelineFuture = document.getElementById('timeline-future');
+      const pastArrowHead = document.getElementById('past-arrow-head');
+      const futureArrowHead = document.getElementById('future-arrow-head');
+      const controlsEl = document.getElementById('controls');
+
+      const todayBarLen = 892 - 104;
+      const arrowParts = [
+        'arrow-born-shaft', 'arrow-born-head',
+        'arrow-lifepath-shaft', 'arrow-lifepath-head',
+        'arrow-today-shaft', 'arrow-today-head',
+        'past-arrow-shaft', 'future-arrow-shaft'
+      ].map(id => {
+        const el = document.getElementById(id);
+        return { id, el, len: el.getTotalLength() };
+      });
+      const arrowMap = new Map(arrowParts.map(a => [a.id, a]));
+
+      let animStart = null;
+      let introComplete = false;
+      let rafId = null;
+      let ambientTimer = null;
+      let lifePathLen = 0;
+      let pastItems = [];
+      let futureItems = [];
+      let futureMap = new Map();
+      let futureElById = new Map();
+      let leafIds = [];
+      let activePulses = [];
+
+      // =========================================================================
+      // 4. LIGHTWEIGHT AUDIO (branchgrow.mp3)
+      // =========================================================================
+      const audioEl = document.getElementById('bg-audio');
+      audioEl.volume = 0;
+      let soundEnabled = true;
+      let audioTargetVol = 0;
+      let audioCurrentVol = 0;
+      let sparkAudioUntil = 0;
+
+      function tryStartAudio(restart = false) {
+        if (!soundEnabled) return;
+        if (restart) {
+          try { audioEl.currentTime = 0; } catch (_) {}
+        }
+        const p = audioEl.play();
+        if (p && p.catch) p.catch(() => {});
+      }
+
+      function unlockAudioOnce() {
+        if (soundEnabled && !introComplete && audioEl.paused) tryStartAudio(false);
+        window.removeEventListener('pointerdown', unlockAudioOnce);
+        window.removeEventListener('keydown', unlockAudioOnce);
+      }
+      window.addEventListener('pointerdown', unlockAudioOnce);
+      window.addEventListener('keydown', unlockAudioOnce);
+
+      function updateAudio(dt, now) {
+        if (!soundEnabled) {
+          audioTargetVol = 0;
+        } else if (!introComplete) {
+          const elapsed = now - (animStart || now);
+          audioTargetVol = elapsed > 450 && elapsed < TOTAL_INTRO_MS - 600 ? 0.5 : 0;
+        } else if (now < sparkAudioUntil) {
+          audioTargetVol = 0.28;
+        } else {
+          audioTargetVol = 0;
+        }
+
+        if (audioTargetVol > 0.01 && audioEl.paused && soundEnabled) tryStartAudio(false);
+
+        const rate = audioTargetVol > audioCurrentVol ? 2.4 : 1.4;
+        audioCurrentVol += (audioTargetVol - audioCurrentVol) * Math.min(1, dt * rate);
+        if (audioCurrentVol < 0.004 && audioTargetVol === 0) {
+          audioCurrentVol = 0;
+          if (!audioEl.paused) audioEl.pause();
+        }
+        audioEl.volume = Math.max(0, Math.min(1, audioCurrentVol));
+      }
+
+      // =========================================================================
+      // 5. HELPERS
+      // =========================================================================
+      function getThemeColors() {
+        const dark = document.body.classList.contains('dark');
+        return {
+          bg: dark ? '#15191c' : '#ffffff',
+          green: dark ? [38, 224, 20] : [20, 181, 0],
+          closed: dark ? [228, 232, 236] : [10, 10, 10],
+          greenHex: dark ? '#26e014' : '#14b500',
+          closedHex: dark ? '#e4e8ec' : '#0a0a0a',
+          grayHex: dark ? '#8f98a0' : '#7c7c7c'
+        };
+      }
+
+      function lerpGreenToClosed(t) {
+        const { green, closed } = getThemeColors();
+        const c = Math.max(0, Math.min(1, t));
+        return `rgb(${Math.round(green[0] + (closed[0] - green[0]) * c)},${Math.round(green[1] + (closed[1] - green[1]) * c)},${Math.round(green[2] + (closed[2] - green[2]) * c)})`;
+      }
+
+      function setDrawProgress(el, len, p) {
+        const clamped = Math.max(0, Math.min(1, p));
+        el.style.strokeDasharray = `${len}`;
+        el.style.strokeDashoffset = `${len * (1 - clamped)}`;
+      }
+
+      const easeOutCubic = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+      const easeInOutSine = t => -(Math.cos(Math.PI * Math.max(0, Math.min(1, t))) - 1) / 2;
+      const easeOutBack = t => {
+        const c = Math.max(0, Math.min(1, t));
+        const c1 = 1.70158, c3 = c1 + 1;
+        return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+      };
+
+      function getAncestors(id) {
+        const chain = [];
+        let cur = futureMap.get(id);
+        while (cur) {
+          chain.unshift(cur.id);
+          cur = cur.parent ? futureMap.get(cur.parent) : null;
+        }
+        return chain;
+      }
+
+      // =========================================================================
+      // 6. BUILD TREE (Original Seed 0 or Procedural)
+      // =========================================================================
+      function buildTree(seed) {
+        pastLayer.innerHTML = '';
+        futureLayer.innerHTML = '';
+        futureHitLayer.innerHTML = '';
+        pulsesLayer.innerHTML = '';
+        activePulses = [];
+
+        const rng = mulberry32(seed === 0 ? 421337 : seed);
+        const data = seed === 0
+          ? { lifePath: ORIG_LIFE_PATH, pastBranches: ORIG_PAST_BRANCHES, futureTree: ORIG_FUTURE_TREE, todayY: 450 }
+          : generateProceduralTree(seed);
+
+        const todayY = data.todayY;
+        todayDot.setAttribute('cy', todayY);
+        todayHalo.setAttribute('cy', todayY);
+        futureCanopy.style.transformOrigin = `812px ${todayY}px`;
+        annToday.setAttribute('transform', `translate(0, ${(todayY - 450).toFixed(1)})`);
+
+        lifePathEl.setAttribute('d', pointsToSmoothPath(handify(data.lifePath, rng, 3.0), 0.48));
+        lifePathLen = lifePathEl.getTotalLength();
+
+        const { greenHex } = getThemeColors();
+        pastItems = data.pastBranches.map(def => {
+          const path = document.createElementNS(SVG_NS, 'path');
+          path.setAttribute('class', 'past-branch');
+          path.setAttribute('d', pointsToSmoothPath(handify(def.pts, rng, 4.4), 0.5));
+          path.setAttribute('stroke-width', def.w);
+          path.setAttribute('stroke', greenHex);
+          pastLayer.appendChild(path);
+          return {
+            el: path,
+            len: path.getTotalLength(),
+            startX: def.pts[0][0],
+            endX: def.pts[def.pts.length - 1][0]
+          };
+        });
+
+        futureMap = new Map();
+        data.futureTree.forEach(n => futureMap.set(n.id, n));
+
+        futureItems = data.futureTree.map(node => {
+          const d = pointsToSmoothPath(handify(node.pts, rng, 5.0), 0.5);
+          const path = document.createElementNS(SVG_NS, 'path');
+          path.setAttribute('class', 'future-branch');
+          path.setAttribute('d', d);
+          path.setAttribute('stroke-width', node.w);
+          futureLayer.appendChild(path);
+
+          const hit = document.createElementNS(SVG_NS, 'path');
+          hit.setAttribute('class', 'future-hit');
+          hit.setAttribute('d', d);
+          futureHitLayer.appendChild(hit);
+
+          const item = {
+            id: node.id,
+            el: path,
+            len: path.getTotalLength(),
+            startX: node.pts[0][0],
+            endX: node.pts[node.pts.length - 1][0]
+          };
+
+          hit.addEventListener('mouseenter', () => {
+            if (introComplete) highlightChain(item.id);
+          });
+          hit.addEventListener('mouseleave', clearHighlight);
+          hit.addEventListener('click', () => {
+            if (introComplete) {
+              spawnJourneySpark(item.id, true);
+              sparkAudioUntil = performance.now() + 1800;
+              ensureLoopRunning();
+            }
+          });
+
+          return item;
+        });
+
+        futureElById = new Map(futureItems.map(item => [item.id, item]));
+        const parentIds = new Set(data.futureTree.map(n => n.parent).filter(Boolean));
+        leafIds = data.futureTree.filter(n => !parentIds.has(n.id)).map(n => n.id);
+
+        document.getElementById('btn-original').style.display = seed === 0 ? 'none' : 'inline-flex';
+      }
+
+      // =========================================================================
+      // 7. STORYTELLING INTRO ANIMATION
+      // =========================================================================
+      function resetScene() {
+        introComplete = false;
+        clearHighlight();
+        clearTimeout(ambientTimer);
+        futureCanopy.classList.remove('living');
+        todayHalo.classList.remove('active');
+
+        keyGroup.style.opacity = '0';
+        labelToday.style.opacity = '0';
+        labelWbw.style.opacity = '0';
+        annBorn.style.opacity = '0';
+        annLifePath.style.opacity = '0';
+        annToday.style.opacity = '0';
+        timelinePast.style.opacity = '0';
+        timelineFuture.style.opacity = '0';
+        pastArrowHead.style.opacity = '0';
+        futureArrowHead.style.opacity = '0';
+
+        birthDot.setAttribute('transform', 'scale(0)');
+        todayDot.setAttribute('transform', 'scale(0)');
+        setDrawProgress(todayBar, todayBarLen, 0);
+        setDrawProgress(lifePathEl, lifePathLen, 0);
+
+        const { greenHex } = getThemeColors();
+        pastItems.forEach(item => {
+          setDrawProgress(item.el, item.len, 0);
+          item.el.setAttribute('stroke', greenHex);
+        });
+        futureItems.forEach(item => setDrawProgress(item.el, item.len, 0));
+        arrowParts.forEach(a => setDrawProgress(a.el, a.len, 0));
+      }
+
+      function updateIntro(elapsed) {
+        birthDot.setAttribute('transform', `scale(${easeOutBack(elapsed / 550).toFixed(3)})`);
+
+        if (elapsed > 200) {
+          annBorn.style.opacity = Math.min(1, (elapsed - 200) / 450).toFixed(3);
+          const a1 = arrowMap.get('arrow-born-shaft');
+          const a2 = arrowMap.get('arrow-born-head');
+          setDrawProgress(a1.el, a1.len, easeOutCubic((elapsed - 280) / 380));
+          setDrawProgress(a2.el, a2.len, easeOutCubic((elapsed - 540) / 220));
+        }
+
+        if (elapsed > 400) {
+          keyGroup.style.opacity = Math.min(1, (elapsed - 400) / 700).toFixed(3);
+        }
+
+        const pastT = Math.max(0, Math.min(1, (elapsed - 850) / 3900));
+        const easedPastT = easeInOutSine(pastT);
+        setDrawProgress(lifePathEl, lifePathLen, easedPastT);
+
+        const waveX = 80 + 732 * easedPastT;
+        const { greenHex } = getThemeColors();
+
+        pastItems.forEach(item => {
+          if (waveX <= item.startX) {
+            setDrawProgress(item.el, item.len, 0);
+            item.el.setAttribute('stroke', greenHex);
+          } else {
+            const span = Math.max(30, item.endX - item.startX);
+            setDrawProgress(item.el, item.len, easeOutCubic(Math.min(1, (waveX - item.startX) / (span * 0.92))));
+            item.el.setAttribute('stroke', lerpGreenToClosed((waveX - item.startX - 65) / 170));
+          }
+        });
+
+        if (elapsed > 1750) {
+          annLifePath.style.opacity = Math.min(1, (elapsed - 1750) / 500).toFixed(3);
+          const a1 = arrowMap.get('arrow-lifepath-shaft');
+          const a2 = arrowMap.get('arrow-lifepath-head');
+          setDrawProgress(a1.el, a1.len, easeOutCubic((elapsed - 1850) / 420));
+          setDrawProgress(a2.el, a2.len, easeOutCubic((elapsed - 2180) / 220));
+        }
+
+        if (elapsed > 2300) {
+          timelinePast.style.opacity = Math.min(1, (elapsed - 2300) / 550).toFixed(3);
+          const s = arrowMap.get('past-arrow-shaft');
+          const shaftP = easeOutCubic((elapsed - 2350) / 700);
+          setDrawProgress(s.el, s.len, shaftP);
+          pastArrowHead.style.opacity = Math.max(0, Math.min(1, (shaftP - 0.82) / 0.18)).toFixed(3);
+        }
+
+        if (elapsed > 4250) {
+          setDrawProgress(todayBar, todayBarLen, easeOutCubic((elapsed - 4250) / 750));
+          labelToday.style.opacity = Math.min(1, (elapsed - 4350) / 500).toFixed(3);
+          labelWbw.style.opacity = Math.min(1, (elapsed - 4800) / 450).toFixed(3);
+        }
+
+        if (elapsed > 4700) {
+          todayDot.setAttribute('transform', `scale(${easeOutBack((elapsed - 4700) / 480).toFixed(3)})`);
+        }
+
+        if (elapsed > 5000) {
+          annToday.style.opacity = Math.min(1, (elapsed - 5000) / 480).toFixed(3);
+          const a1 = arrowMap.get('arrow-today-shaft');
+          const a2 = arrowMap.get('arrow-today-head');
+          setDrawProgress(a1.el, a1.len, easeOutCubic((elapsed - 5100) / 400));
+          setDrawProgress(a2.el, a2.len, easeOutCubic((elapsed - 5400) / 220));
+        }
+
+        if (elapsed > 5200) {
+          const futT = Math.max(0, Math.min(1, (elapsed - 5200) / 3200));
+          const futWaveX = 812 + 808 * easeOutCubic(futT);
+          futureItems.forEach(item => {
+            if (futWaveX <= item.startX) {
+              setDrawProgress(item.el, item.len, 0);
+            } else {
+              const span = Math.max(40, item.endX - item.startX);
+              setDrawProgress(item.el, item.len, easeOutCubic(Math.min(1, (futWaveX - item.startX) / (span * 0.88))));
+            }
+          });
+        }
+
+        if (elapsed > 6000) {
+          timelineFuture.style.opacity = Math.min(1, (elapsed - 6000) / 550).toFixed(3);
+          const s = arrowMap.get('future-arrow-shaft');
+          const shaftP = easeOutCubic((elapsed - 6050) / 700);
+          setDrawProgress(s.el, s.len, shaftP);
+          futureArrowHead.style.opacity = Math.max(0, Math.min(1, (shaftP - 0.82) / 0.18)).toFixed(3);
+        }
+
+        if (elapsed >= TOTAL_INTRO_MS) {
+          introComplete = true;
+          const { closedHex } = getThemeColors();
+          pastItems.forEach(item => {
+            setDrawProgress(item.el, item.len, 1);
+            item.el.setAttribute('stroke', closedHex);
+          });
+          futureItems.forEach(item => setDrawProgress(item.el, item.len, 1));
+          setDrawProgress(lifePathEl, lifePathLen, 1);
+          todayHalo.classList.add('active');
+          futureCanopy.classList.add('living');
+          scheduleAmbientSpark();
+        }
+      }
+
+      // =========================================================================
+      // 8. ON-DEMAND PULSES & HOVER TRACING (rAF sleeps when idle!)
+      // =========================================================================
+      function spawnJourneySpark(targetFutureId, includePast = false) {
+        const chainIds = getAncestors(targetFutureId);
+        const segments = [];
+        if (includePast) segments.push({ el: lifePathEl, len: lifePathLen });
+        chainIds.forEach(id => {
+          const item = futureElById.get(id);
+          if (item) segments.push({ el: item.el, len: item.len });
+        });
+        if (!segments.length) return;
+        const totalLen = segments.reduce((acc, s) => acc + s.len, 0);
+
+        const dot = document.createElementNS(SVG_NS, 'circle');
+        dot.setAttribute('r', includePast ? '6' : '4.5');
+        dot.setAttribute('fill', '#6bff4d');
+        dot.setAttribute('opacity', '0');
+        pulsesLayer.appendChild(dot);
+
+        activePulses.push({
+          el: dot,
+          segments,
+          totalLen,
+          dist: 0,
+          speed: includePast ? 430 : 260 + Math.random() * 90
+        });
+      }
+
+      function scheduleAmbientSpark() {
+        clearTimeout(ambientTimer);
+        ambientTimer = setTimeout(() => {
+          if (introComplete && !document.hidden && activePulses.length < 2 && leafIds.length) {
+            const leaf = leafIds[Math.floor(Math.random() * leafIds.length)];
+            spawnJourneySpark(leaf, Math.random() < 0.3);
+            ensureLoopRunning();
+          }
+          if (introComplete) scheduleAmbientSpark();
+        }, 2200 + Math.random() * 1400);
+      }
+
+      function updatePulses(dt) {
+        for (let i = activePulses.length - 1; i >= 0; i--) {
+          const p = activePulses[i];
+          p.dist += p.speed * dt;
+          if (p.dist >= p.totalLen) {
+            p.el.remove();
+            activePulses.splice(i, 1);
+            continue;
+          }
+          let rem = p.dist, seg = p.segments[0];
+          for (let j = 0; j < p.segments.length; j++) {
+            if (rem <= p.segments[j].len) { seg = p.segments[j]; break; }
+            rem -= p.segments[j].len;
+          }
+          const pt = seg.el.getPointAtLength(Math.min(seg.len, rem));
+          p.el.setAttribute('cx', pt.x.toFixed(1));
+          p.el.setAttribute('cy', pt.y.toFixed(1));
+          const progress = p.dist / p.totalLen;
+          const alpha = progress < 0.08 ? progress / 0.08 : progress > 0.85 ? (1 - progress) / 0.15 : 0.9;
+          p.el.setAttribute('opacity', alpha.toFixed(3));
+        }
+      }
+
+      function highlightChain(id) {
+        sceneEl.classList.add('scene-dimmed');
+        futureItems.forEach(item => item.el.classList.remove('is-highlighted'));
+        getAncestors(id).forEach(cid => {
+          const item = futureElById.get(cid);
+          if (item) item.el.classList.add('is-highlighted');
+        });
+      }
+
+      function clearHighlight() {
+        sceneEl.classList.remove('scene-dimmed');
+        futureItems.forEach(item => item.el.classList.remove('is-highlighted'));
+      }
+
+      // =========================================================================
+      // 9. EXPORT (PNG / SVG)
+      // =========================================================================
+      function buildExportSvgString() {
+        const clone = sceneEl.cloneNode(true);
+        const { bg, greenHex, closedHex, grayHex } = getThemeColors();
+        clone.setAttribute('width', '1600');
+        clone.setAttribute('height', '1000');
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+        const bgRect = document.createElementNS(SVG_NS, 'rect');
+        bgRect.setAttribute('width', '1600');
+        bgRect.setAttribute('height', '1000');
+        bgRect.setAttribute('fill', bg);
+        clone.insertBefore(bgRect, clone.firstChild);
+
+        const pulses = clone.querySelector('#pulses-layer');
+        if (pulses) pulses.remove();
+        const halo = clone.querySelector('#today-halo');
+        if (halo) halo.remove();
+        const canopy = clone.querySelector('#future-canopy');
+        if (canopy) canopy.classList.remove('living');
+
+        const styleEl = document.createElementNS(SVG_NS, 'style');
+        styleEl.textContent = `
+          .label { font-family: 'Chalkboard SE', 'Chalkboard', 'Balsamiq Sans', 'Fredoka', cursive, sans-serif; font-weight: 400; paint-order: stroke; stroke-linejoin: round; }
+          .label-key-title { font-size: 42px; font-weight: 700; fill: ${closedHex}; letter-spacing: 3px; }
+          .label-key-item { font-size: 26px; letter-spacing: 1.3px; stroke-width: 0.7px; }
+          .label-key-closed { fill: ${closedHex}; stroke: ${closedHex}; }
+          .label-key-open { fill: ${greenHex}; stroke: ${greenHex}; }
+          .label-today { font-size: 38px; fill: ${grayHex}; stroke: ${grayHex}; stroke-width: 0.8px; letter-spacing: 2.5px; }
+          .label-green-big { font-size: 39px; fill: ${greenHex}; stroke: ${greenHex}; stroke-width: 0.9px; letter-spacing: 0.4px; }
+          .label-green-mid { font-size: 33px; fill: ${greenHex}; stroke: ${greenHex}; stroke-width: 0.8px; letter-spacing: 0.3px; }
+          .label-timeline { font-size: 38px; fill: ${closedHex}; stroke: ${closedHex}; stroke-width: 0.9px; letter-spacing: 7px; }
+          .label-wbw { font-size: 12.5px; fill: ${closedHex}; letter-spacing: 1.5px; font-weight: 700; }
+          .key-box-closed { fill: ${closedHex}; }
+          .key-box-open { fill: ${greenHex}; }
+          .past-branch { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+          .life-path { fill: none; stroke: ${greenHex}; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+          .future-branch { fill: none; stroke: ${greenHex}; stroke-linecap: round; stroke-linejoin: round; }
+          .hand-arrow { fill: none; stroke: ${closedHex}; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+          .timeline-shaft { fill: none; stroke: ${closedHex}; stroke-width: 9; }
+          .timeline-head { fill: ${closedHex}; }
+          #today-bar { stroke: ${grayHex}; }
+          #birth-dot, #today-dot { fill: ${greenHex}; }
+        `;
+        clone.insertBefore(styleEl, clone.firstChild);
+        return new XMLSerializer().serializeToString(clone);
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportSVG() {
+        downloadBlob(new Blob([buildExportSvgString()], { type: 'image/svg+xml;charset=utf-8' }), 'life-paths.svg');
+      }
+
+      function exportPNG() {
+        const blob = new Blob([buildExportSvgString()], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 3200;
+          canvas.height = 2000;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = getThemeColors().bg;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(pngBlob => {
+            if (pngBlob) downloadBlob(pngBlob, 'life-paths-hd.png');
+          }, 'image/png');
+        };
+        img.src = url;
+      }
+
+      // =========================================================================
+      // 10. CONTROLS & THEME
+      // =========================================================================
+      function startReplay(restartAudio = true) {
+        activePulses.forEach(p => p.el.remove());
+        activePulses = [];
+        resetScene();
+        animStart = performance.now();
+        if (restartAudio) tryStartAudio(true);
+        ensureLoopRunning();
+      }
+
+      document.getElementById('btn-replay').addEventListener('click', () => startReplay(true));
+
+      document.getElementById('btn-newlife').addEventListener('click', () => {
+        buildTree(Math.floor(1000 + Math.random() * 999000));
+        startReplay(true);
+      });
+
+      document.getElementById('btn-original').addEventListener('click', () => {
+        buildTree(0);
+        startReplay(true);
+      });
+
+      const btnSound = document.getElementById('btn-sound');
+      btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnSound.textContent = soundEnabled ? '🔊' : '🔇';
+        if (!soundEnabled) {
+          audioTargetVol = 0;
+          audioCurrentVol = 0;
+          audioEl.volume = 0;
+          audioEl.pause();
+        } else if (!introComplete) {
+          tryStartAudio(false);
+          ensureLoopRunning();
+        }
+      });
+
+      const btnTheme = document.getElementById('btn-theme');
+      function applyTheme(isDark) {
+        document.body.classList.toggle('dark', isDark);
+        btnTheme.textContent = isDark ? '☀' : '☾';
+        try { localStorage.setItem('moedotfun_lifepaths_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+        if (introComplete) {
+          const { closedHex } = getThemeColors();
+          pastItems.forEach(item => item.el.setAttribute('stroke', closedHex));
+        }
+      }
+
+      btnTheme.addEventListener('click', () => applyTheme(!document.body.classList.contains('dark')));
+      try {
+        if (localStorage.getItem('moedotfun_lifepaths_theme') === 'dark') applyTheme(true);
+      } catch (_) {}
+
+      const exportMenu = document.getElementById('export-menu');
+      document.getElementById('btn-export').addEventListener('click', e => {
+        e.stopPropagation();
+        const open = exportMenu.classList.toggle('open');
+        controlsEl.classList.toggle('menu-open', open);
+      });
+      document.getElementById('btn-export-png').addEventListener('click', () => {
+        exportMenu.classList.remove('open');
+        controlsEl.classList.remove('menu-open');
+        exportPNG();
+      });
+      document.getElementById('btn-export-svg').addEventListener('click', () => {
+        exportMenu.classList.remove('open');
+        controlsEl.classList.remove('menu-open');
+        exportSVG();
+      });
+      document.addEventListener('click', () => {
+        exportMenu.classList.remove('open');
+        controlsEl.classList.remove('menu-open');
+      });
+
+      // =========================================================================
+      // 11. ON-DEMAND ANIMATION LOOP (0% CPU when idle)
+      // =========================================================================
+      let lastFrame = performance.now();
+
+      function ensureLoopRunning() {
+        if (rafId === null) {
+          lastFrame = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function tick(now) {
+        rafId = null;
+        const dt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        if (animStart === null) animStart = now;
+
+        if (!introComplete) {
+          updateIntro(now - animStart);
+        }
+
+        if (activePulses.length) updatePulses(dt);
+        if (!introComplete || audioCurrentVol > 0 || audioTargetVol > 0 || now < sparkAudioUntil) {
+          updateAudio(dt, now);
+        }
+
+        // Only keep requesting frames when something is actively animating
+        const needsFrame = !introComplete || activePulses.length > 0 || audioCurrentVol > 0 || audioTargetVol > 0 || now < sparkAudioUntil;
+        if (needsFrame) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      buildTree(0);
+      resetScene();
+      tryStartAudio(true);
+      ensureLoopRunning();
+    })();
+  </script>
+</body>
+</html>

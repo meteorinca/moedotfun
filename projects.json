@@ -1,5 +1,15 @@
 [
   {
+    "title": "Life Paths",
+    "link": "demos/life-paths/index.html",
+    "icon": "lifepaths"
+  },
+  {
+    "title": "Mandelbrot Leaf",
+    "link": "demos/mandelbrot-leaf/index.html",
+    "icon": "mandelbrot"
+  },
+  {
     "title": "Rubik's Cube",
     "link": "demos/rubiks/rubiks-graph.html",
     "icon": "rubiks"
