@@ -295,6 +295,17 @@
       color: var(--green);
     }
 
+    .ctrl-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
+    }
+
     .ctrl-sep {
       width: 1px;
       height: 14px;
@@ -440,7 +451,7 @@
     <button id="btn-newlife" class="ctrl-btn" title="New Life">✦</button>
     <button id="btn-original" class="ctrl-btn" title="Original" style="display:none">↺</button>
     <div class="ctrl-sep"></div>
-    <button id="btn-sound" class="ctrl-btn" title="Sound">🔊</button>
+    <button id="btn-sound" class="ctrl-btn" title="Sound" aria-label="Toggle sound"></button>
     <button id="btn-theme" class="ctrl-btn" title="Theme">☾</button>
     <div class="export-wrap">
       <button id="btn-export" class="ctrl-btn" title="Export">↓</button>
@@ -1257,10 +1268,14 @@
         startReplay(true);
       });
 
+      const ICON_SOUND_ON = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+      const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+
       const btnSound = document.getElementById('btn-sound');
+      btnSound.innerHTML = ICON_SOUND_ON;
       btnSound.addEventListener('click', () => {
         soundEnabled = !soundEnabled;
-        btnSound.textContent = soundEnabled ? '🔊' : '🔇';
+        btnSound.innerHTML = soundEnabled ? ICON_SOUND_ON : ICON_SOUND_OFF;
         if (!soundEnabled) {
           audioTargetVol = 0;
           audioCurrentVol = 0;
